@@ -16,8 +16,9 @@ public class Objeto {
     @Column(name = "descricao")
     private String descricao;
 
-    @Column(name = "categoria", nullable = false, length = 50)
-    private String categoria;
+    @ManyToOne
+    @JoinColumn(name = "id_categoria", nullable = false)
+    private Categoria categoria;
 
     @Column(name = "marca", length = 50)
     private String marca;
@@ -55,11 +56,11 @@ public class Objeto {
         this.descricao = descricao;
     }
 
-    public String getCategoria() {
+    public Categoria getCategoria() {
         return categoria;
     }
 
-    public void setCategoria(String categoria) {
+    public void setCategoria(Categoria categoria) {
         this.categoria = categoria;
     }
 

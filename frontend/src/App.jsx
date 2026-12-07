@@ -6,6 +6,7 @@ import Login from "./pages/Login";
 import Cadastro from "./pages/Cadastro"
 import RecuperarSenha from "./pages/RecuperarSenha"
 import RedefinirSenha from "./pages/RedefinirSenha";
+import Categorias from "./pages/Categorias";
 
 function App() {
   return (
@@ -17,6 +18,7 @@ function App() {
           <Route path="/cadastro" element={<Cadastro />} />
           <Route path="/recuperar-senha" element={<RecuperarSenha />} />
           <Route path="/redefinir-senha" element={<RedefinirSenha />} />
+          <Route path="/categorias" element={<Categorias />} />
         </Routes>
       </BrowserRouter>
   );

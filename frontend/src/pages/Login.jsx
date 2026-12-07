@@ -32,6 +32,7 @@ function Login() {
                 sessionStorage.setItem("idUsuario", dados.idUsuario);
                 sessionStorage.setItem("nomeUsuario", dados.nome);
                 sessionStorage.setItem("tipoUsuario", dados.tipoUsuario);
+                sessionStorage.setItem("token", dados.token);
 
                 navigate('/objetos');
             }

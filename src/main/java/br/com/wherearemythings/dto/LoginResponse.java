@@ -6,13 +6,15 @@ public class LoginResponse {
     private Long idUsuario;
     private String nome;
     private String tipoUsuario;
+    private String token;
 
-    public  LoginResponse(boolean sucesso, String mensagem, Long idUsuario, String nome, String tipoUsuario) {
+    public  LoginResponse(boolean sucesso, String mensagem, Long idUsuario, String nome, String tipoUsuario, String token) {
         this.sucesso = sucesso;
         this.mensagem = mensagem;
         this.idUsuario = idUsuario;
         this.nome = nome;
         this.tipoUsuario = tipoUsuario;
+        this.token = token;
     }
 
     public boolean isSucesso() {
@@ -31,5 +33,11 @@ public class LoginResponse {
         return nome;
     }
 
-    public String getTipoUsuario(){return tipoUsuario;}
+    public String getTipoUsuario() {
+        return tipoUsuario;
+    }
+
+    public String getToken() {
+        return token;
+    }
 }

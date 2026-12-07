@@ -1,10 +1,11 @@
 import "./Objetos.css";
 import { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, Link } from "react-router-dom";
 
 function Objetos() {
     const navigate = useNavigate();
     const nomeUsuario = sessionStorage.getItem("nomeUsuario");
+    const tipoUsuario = sessionStorage.getItem("tipoUsuario");
     const [pesquisa, setPesquisa] = useState("");
     const [objetos, setObjetos] = useState([]);
     const [registros, setRegistros] = useState([]);
@@ -25,7 +26,12 @@ function Objetos() {
     useEffect(() => {
         async function buscarObjetos() {
             try {
-                const resposta = await fetch("http://localhost:8080/api/objetos");
+                const token = sessionStorage.getItem("token");
+                const resposta = await fetch("http://localhost:8080/api/objetos", {
+                    headers: {
+                        "Authorization": `Bearer ${token}`
+                    }
+                });
                 const dados = await resposta.json();
 
                 setObjetos(dados);
@@ -42,7 +48,12 @@ function Objetos() {
     useEffect(() => {
         async function buscarRegistros() {
             try {
-                const resposta = await fetch("http://localhost:8080/api/registros");
+                const token = sessionStorage.getItem("token");
+                const resposta = await fetch("http://localhost:8080/api/registros", {
+                    headers: {
+                        "Authorization": `Bearer ${token}`
+                    }
+                });
                 const dados = await resposta.json();
 
                 setRegistros(dados);
@@ -81,13 +92,20 @@ function Objetos() {
                 </div>
                 <div className="usuario-logado">
                     <span>Olá, {nomeUsuario}!</span>
+
+                    {tipoUsuario === "ADMIN" && (
+                        <Link to="/categorias">
+                            Gerenciar categorias
+                        </Link>
+                    )}
+
                     <button onClick={sair}>Sair</button>
                 </div>
             </header>
             <div className="conteudo-objetos">
                 <h1>Objetos perdidos e encontrados</h1>
             <p className="descricao-objetos">
-                Confira os objetos registrados na plataforma e encontre
+                Confira os objetos registrados na plataforma e Encontre
                 aquilo que você está procurando.
             </p>
             <div className="filtros-objetos">
@@ -97,7 +115,7 @@ function Objetos() {
                        onChange={(evento) => setPesquisa(evento.target.value)}/>
                 <select value={tipoSelecionado} onChange={(evento) => setTipoSelecionado(evento.target.value)}>
                     <option value="">Todos os tipos</option>
-                    <option value="PERDIDO">Perdido</option>
+                    <option value="PERDIDO">Per-dido</option>
                     <option value="ENCONTRADO">Encontrado</option>
                 </select>
                 <select value={categoriaSelecionada} onChange={(evento) => setCategoriaSelecionada(evento.target.value)}>

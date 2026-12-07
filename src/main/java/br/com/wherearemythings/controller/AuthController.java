@@ -8,6 +8,7 @@ import br.com.wherearemythings.dto.RedefinirSenhaRequest;
 
 import br.com.wherearemythings.service.UsuarioService;
 import br.com.wherearemythings.service.RecuperacaoSenhaService;
+import br.com.wherearemythings.service.JwtService;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseEntity;
@@ -22,40 +23,38 @@ public class AuthController {
 
     private final UsuarioService usuarioService;
     private final RecuperacaoSenhaService recuperacaoSenhaService;
+    private final JwtService jwtService;
 
     @Value("${app.frontend.url:http://localhost:5173}")
     private String urlFrontend;
 
-    public AuthController(UsuarioService usuarioService, RecuperacaoSenhaService recuperacaoSenhaService) {
+    public AuthController(UsuarioService usuarioService, RecuperacaoSenhaService recuperacaoSenhaService, JwtService jwtService) {
         this.usuarioService = usuarioService;
         this.recuperacaoSenhaService = recuperacaoSenhaService;
+        this.jwtService = jwtService;
     }
 
     @PostMapping("/login")
     public ResponseEntity<LoginResponse> login(@RequestBody LoginRequest request) {
-
         try {
             boolean loginValido = usuarioService.validarLogin(request.getEmail(), request.getSenha());
 
             if (!loginValido) {
-                LoginResponse resposta = new LoginResponse(false, "E-mail ou senha inválidos!", null, null, null);
+                LoginResponse resposta = new LoginResponse(false, "E-mail ou senha inválidos!", null, null, null, null);
 
                 return ResponseEntity.status(401).body(resposta);
             }
 
             var usuario = usuarioService.buscarPorEmail(request.getEmail());
 
-            LoginResponse resposta = new LoginResponse(
-                    true,
-                    "Login realizado com sucesso!",
-                    usuario.getIdUsuario(),
-                    usuario.getNome(),
-                    usuario.getTipoUsuario());
+            String token = jwtService.gerarToken(usuario);
+
+            LoginResponse resposta = new LoginResponse(true, "Login realizado com sucesso!", usuario.getIdUsuario(), usuario.getNome(), usuario.getTipoUsuario(), token);
 
             return ResponseEntity.ok(resposta);
 
         } catch (IllegalStateException e) {
-            LoginResponse resposta = new LoginResponse(false, e.getMessage(), null, null, null);
+            LoginResponse resposta = new LoginResponse(false, e.getMessage(), null, null, null, null);
 
             return ResponseEntity.status(403).body(resposta);
         }
