@@ -34,7 +34,7 @@ function Login() {
                 sessionStorage.setItem("tipoUsuario", dados.tipoUsuario);
                 sessionStorage.setItem("token", dados.token);
 
-                navigate('/objetos');
+                navigate('/');
             }
 
         } catch (erro) {

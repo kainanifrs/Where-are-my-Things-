@@ -1,12 +1,12 @@
 
-import "./Categorias.css";
+import "./Locais.css";
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
+import Navbar from "../components/Navbar";
 
 function Locais() {
     const navigate = useNavigate();
 
-    const nomeUsuario = sessionStorage.getItem("nomeUsuario");
     const tipoUsuario = sessionStorage.getItem("tipoUsuario");
     const token = sessionStorage.getItem("token");
 
@@ -14,13 +14,17 @@ function Locais() {
     const [nomeLocal, setNomeLocal] = useState("");
     const [carregando, setCarregando] = useState(true);
 
+    // Buscar locais
     async function buscarLocais() {
         try {
-            const resposta = await fetch("http://localhost:8080/api/locais", {
-                headers: {
-                    "Authorization": `Bearer ${token}`
+            const resposta = await fetch(
+                "http://localhost:8080/api/locais",
+                {
+                    headers: {
+                        "Authorization": `Bearer ${token}`
+                    }
                 }
-            });
+            );
 
             if (!resposta.ok) {
                 throw new Error("Erro ao buscar locais.");
@@ -36,6 +40,7 @@ function Locais() {
         }
     }
 
+    // Verificar acesso e carregar locais
     useEffect(() => {
         if (!sessionStorage.getItem("idUsuario")) {
             navigate("/login");
@@ -50,6 +55,7 @@ function Locais() {
         buscarLocais();
     }, []);
 
+    // Cadastrar local
     async function cadastrarLocal(evento) {
         evento.preventDefault();
 
@@ -59,16 +65,19 @@ function Locais() {
         }
 
         try {
-            const resposta = await fetch("http://localhost:8080/api/locais", {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json",
-                    "Authorization": `Bearer ${token}`
-                },
-                body: JSON.stringify({
-                    nome: nomeLocal.trim()
-                })
-            });
+            const resposta = await fetch(
+                "http://localhost:8080/api/locais",
+                {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "Authorization": `Bearer ${token}`
+                    },
+                    body: JSON.stringify({
+                        nome: nomeLocal.trim()
+                    })
+                }
+            );
 
             if (!resposta.ok) {
                 throw new Error("Não foi possível cadastrar o local.");
@@ -84,8 +93,12 @@ function Locais() {
         }
     }
 
+    // Editar local
     async function editarLocal(local) {
-        const novoNome = prompt("Digite o novo nome do local:", local.nome);
+        const novoNome = prompt(
+            "Digite o novo nome do local:",
+            local.nome
+        );
 
         if (!novoNome || !novoNome.trim()) {
             return;
@@ -118,6 +131,7 @@ function Locais() {
         }
     }
 
+    // Ativar ou desativar local
     async function alterarSituacao(local, ativo) {
         const acao = ativo ? "ativar" : "desativar";
 
@@ -141,6 +155,7 @@ function Locais() {
             }
 
             await buscarLocais();
+
             alert(`Local ${ativo ? "ativado" : "desativado"} com sucesso!`);
 
         } catch (erro) {
@@ -148,8 +163,11 @@ function Locais() {
         }
     }
 
+    // Excluir local
     async function excluirLocal(local) {
-        if (!window.confirm(`Deseja excluir definitivamente o local "${local.nome}"?`)) {
+        if (!window.confirm(
+            `Deseja excluir definitivamente o local "${local.nome}"?`
+        )) {
             return;
         }
 
@@ -179,44 +197,30 @@ function Locais() {
     }
 
     return (
-        <main className="pagina-categorias">
+        <main className="pagina-locais">
 
-            <header className="cabecalho-categorias">
-                <div>
-                    <h2>Where are my Things</h2>
-                    <p>Gerenciamento administrativo</p>
-                </div>
+            <Navbar />
 
-                <div className="usuario-logado">
-                    <span>Olá, {nomeUsuario}!</span>
-
-                    <button onClick={() => {
-                        sessionStorage.clear();
-                        navigate("/login");
-                    }}>
-                        Sair
-                    </button>
-                </div>
-            </header>
-
-            <div className="conteudo-categorias">
+            <div className="conteudo-locais">
 
                 <h1>Gerenciar locais</h1>
 
-                <p className="descricao-categorias">
+                <p className="descricao-locais">
                     Cadastre, edite, ative e desative os locais disponíveis
                     para os registros de objetos.
                 </p>
 
                 <form
-                    className="formulario-categoria"
+                    className="formulario-local"
                     onSubmit={cadastrarLocal}
                 >
                     <input
                         type="text"
                         placeholder="Digite o nome do local..."
                         value={nomeLocal}
-                        onChange={(evento) => setNomeLocal(evento.target.value)}
+                        onChange={(evento) =>
+                            setNomeLocal(evento.target.value)
+                        }
                     />
 
                     <button type="submit">
@@ -224,11 +228,11 @@ function Locais() {
                     </button>
                 </form>
 
-                <h2 className="titulo-lista-categorias">
+                <h2 className="titulo-lista-locais">
                     Locais cadastrados
                 </h2>
 
-                <div className="lista-categorias">
+                <div className="lista-locais">
 
                     {carregando ? (
                         <p>Carregando locais...</p>
@@ -239,7 +243,7 @@ function Locais() {
                     ) : (
                         locais.map((local) => (
                             <article
-                                className="card-categoria"
+                                className="card-local"
                                 key={local.idLocal}
                             >
                                 <div>
@@ -250,14 +254,16 @@ function Locais() {
                                     </p>
                                 </div>
 
-                                <div className="acoes-categoria">
+                                <div className="acoes-local">
 
                                     <button onClick={() => editarLocal(local)}>
                                         Editar
                                     </button>
 
                                     <button
-                                        onClick={() => alterarSituacao(local, !local.ativo)}
+                                        onClick={() =>
+                                            alterarSituacao(local, !local.ativo)
+                                        }
                                     >
                                         {local.ativo ? "Desativar" : "Ativar"}
                                     </button>
@@ -273,11 +279,8 @@ function Locais() {
 
                 </div>
 
-                <button onClick={() => navigate("/categorias")}>
-                    Voltar para categorias
-                </button>
-
             </div>
+
         </main>
     );
 }

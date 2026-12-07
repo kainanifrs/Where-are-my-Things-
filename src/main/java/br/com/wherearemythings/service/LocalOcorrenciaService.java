@@ -1,8 +1,13 @@
+
 package br.com.wherearemythings.service;
 
 import br.com.wherearemythings.entity.LocalOcorrencia;
+import br.com.wherearemythings.entity.Objeto;
 import br.com.wherearemythings.repository.LocalOcorrenciaRepository;
+import br.com.wherearemythings.repository.RegistroRepository;
+import br.com.wherearemythings.repository.ObjetoRepository;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
@@ -10,9 +15,16 @@ import java.util.List;
 public class LocalOcorrenciaService {
 
     private final LocalOcorrenciaRepository localRepository;
+    private final RegistroRepository registroRepository;
+    private final ObjetoRepository objetoRepository;
 
-    public LocalOcorrenciaService(LocalOcorrenciaRepository localRepository) {
+    public LocalOcorrenciaService(
+            LocalOcorrenciaRepository localRepository,
+            RegistroRepository registroRepository,
+            ObjetoRepository objetoRepository) {
         this.localRepository = localRepository;
+        this.registroRepository = registroRepository;
+        this.objetoRepository = objetoRepository;
     }
 
     public LocalOcorrencia salvar(LocalOcorrencia local) {
@@ -59,9 +71,18 @@ public class LocalOcorrenciaService {
         return localRepository.save(local);
     }
 
+    @Transactional
     public void excluir(Long id) {
         LocalOcorrencia local = localRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Local não encontrado."));
+
+        List<Objeto> objetos = registroRepository
+                .findDistinctObjetoByLocalOcorrencia_IdLocal(id);
+
+        if (!objetos.isEmpty()) {
+            registroRepository.deleteByObjetoIn(objetos);
+            objetoRepository.deleteAll(objetos);
+        }
 
         localRepository.delete(local);
     }

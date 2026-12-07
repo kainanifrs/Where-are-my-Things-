@@ -1,57 +1,46 @@
 
-.pagina-categorias {
+/* PÁGINA DE LOCAIS */
+
+.pagina-locais {
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+.conteudo-locais {
     max-width: 1100px;
     margin: 0 auto;
     padding: 50px 25px;
+    box-sizing: border-box;
 }
 
-.cabecalho-categorias {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 20px;
-    padding: 25px 45px;
-    background: linear-gradient(135deg, #667eea, #764ba2, #a855f7);
-    color: white;
-    border-radius: 14px;
-    margin-bottom: 35px;
-}
+/* TÍTULOS */
 
-.cabecalho-categorias h2 {
-    color: white;
-    font-size: 25px;
-    margin-bottom: 5px;
-}
-
-.cabecalho-categorias p {
-    color: #eee7ff;
-    font-size: 13px;
-    letter-spacing: 2px;
-    text-transform: uppercase;
-}
-
-.conteudo-categorias h1 {
+.conteudo-locais h1 {
     color: #4c3575;
     font-size: 32px;
     margin-bottom: 12px;
 }
 
-.descricao-categorias {
+.descricao-locais {
     color: #718096;
     font-size: 16px;
     line-height: 1.6;
     margin-bottom: 30px;
 }
 
-.formulario-categoria {
+/* FORMULÁRIO */
+
+.formulario-local {
     display: flex;
     gap: 15px;
     flex-wrap: wrap;
     margin-bottom: 40px;
 }
 
-.formulario-categoria input {
+.formulario-local input {
     flex: 1;
     min-width: 200px;
     padding: 12px;
@@ -60,8 +49,8 @@
     font-size: 15px;
 }
 
-.formulario-categoria button,
-.acoes-categoria button {
+.formulario-local button,
+.acoes-local button {
     background-color: #764ba2;
     color: white;
     border: none;
@@ -73,24 +62,26 @@
     transition: background-color 0.2s;
 }
 
-.formulario-categoria button:hover,
-.acoes-categoria button:hover {
+.formulario-local button:hover,
+.acoes-local button:hover {
     background-color: #5b3685;
 }
 
-.titulo-lista-categorias {
+/* LISTA DE LOCAIS */
+
+.titulo-lista-locais {
     color: #4c3575;
     font-size: 23px;
     margin-bottom: 20px;
 }
 
-.lista-categorias {
+.lista-locais {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
     gap: 20px;
 }
 
-.card-categoria {
+.card-local {
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -103,36 +94,36 @@
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
 }
 
-.card-categoria h3 {
+.card-local h3 {
     color: #6b7280;
     margin-bottom: 8px;
 }
 
-.card-categoria p {
+.card-local p {
     color: #718096;
     font-size: 14px;
 }
 
-.acoes-categoria {
+/* AÇÕES */
+
+.acoes-local {
     display: flex;
     gap: 8px;
     flex-wrap: wrap;
 }
 
+/* RESPONSIVIDADE */
+
 @media (max-width: 600px) {
-    .pagina-categorias {
+    .conteudo-locais {
         padding: 30px 18px;
     }
 
-    .cabecalho-categorias {
-        padding: 22px;
-    }
-
-    .conteudo-categorias h1 {
+    .conteudo-locais h1 {
         font-size: 26px;
     }
 
-    .formulario-categoria button {
+    .formulario-local button {
         width: 100%;
     }
 }

@@ -1,18 +1,30 @@
+
 package br.com.wherearemythings.service;
 
 import br.com.wherearemythings.entity.Categoria;
 import br.com.wherearemythings.repository.CategoriaRepository;
+import br.com.wherearemythings.repository.ObjetoRepository;
+import br.com.wherearemythings.repository.RegistroRepository;
 import org.springframework.stereotype.Service;
-//import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
 @Service
 public class CategoriaService {
-    private final CategoriaRepository categoriaRepository;
 
-    public CategoriaService(CategoriaRepository categoriaRepository) {
+    private final CategoriaRepository categoriaRepository;
+    private final ObjetoRepository objetoRepository;
+    private final RegistroRepository registroRepository;
+
+    public CategoriaService(
+            CategoriaRepository categoriaRepository,
+            ObjetoRepository objetoRepository,
+            RegistroRepository registroRepository) {
+
         this.categoriaRepository = categoriaRepository;
+        this.objetoRepository = objetoRepository;
+        this.registroRepository = registroRepository;
     }
 
     public List<Categoria> listarTodas() {
@@ -43,7 +55,8 @@ public class CategoriaService {
 
         novoNome = novoNome.trim();
 
-        Categoria categoria = categoriaRepository.findById(id).orElseThrow(() -> new IllegalArgumentException("Categoria não encontrada."));
+        Categoria categoria = categoriaRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Categoria não encontrada."));
 
         categoriaRepository.findByNomeIgnoreCase(novoNome).ifPresent(existence -> {
             if (!existence.getIdCategoria().equals(id)) {
@@ -57,9 +70,30 @@ public class CategoriaService {
     }
 
     public void desativar(Long id) {
-        Categoria categoria = categoriaRepository.findById(id).orElseThrow(() -> new IllegalArgumentException("Categoria não encontrada."));
+        Categoria categoria = categoriaRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Categoria não encontrada."));
 
         categoria.setAtiva(false);
+        categoriaRepository.save(categoria);
+    }
+
+    @Transactional
+    public void excluir(Long id) {
+        Categoria categoria = categoriaRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Categoria não encontrada."));
+
+        registroRepository.deleteByObjeto_Categoria_IdCategoria(id);
+
+        objetoRepository.deleteByCategoria_IdCategoria(id);
+
+        categoriaRepository.delete(categoria);
+    }
+
+    public void ativar(Long id) {
+        Categoria categoria = categoriaRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Categoria não encontrada."));
+
+        categoria.setAtiva(true);
         categoriaRepository.save(categoria);
     }
 

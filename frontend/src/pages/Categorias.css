@@ -1,0 +1,129 @@
+
+/* PÁGINA DE CATEGORIAS */
+
+.pagina-categorias {
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+.conteudo-categorias {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 50px 25px;
+    box-sizing: border-box;
+}
+
+/* TÍTULOS */
+
+.conteudo-categorias h1 {
+    color: #4c3575;
+    font-size: 32px;
+    margin-bottom: 12px;
+}
+
+.descricao-categorias {
+    color: #718096;
+    font-size: 16px;
+    line-height: 1.6;
+    margin-bottom: 30px;
+}
+
+/* FORMULÁRIO DE CADASTRO */
+
+.formulario-categoria {
+    display: flex;
+    gap: 15px;
+    flex-wrap: wrap;
+    margin-bottom: 40px;
+}
+
+.formulario-categoria input {
+    flex: 1;
+    min-width: 200px;
+    padding: 12px;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    font-size: 15px;
+}
+
+.formulario-categoria button,
+.acoes-categoria button {
+    background-color: #764ba2;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    padding: 11px 20px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.formulario-categoria button:hover,
+.acoes-categoria button:hover {
+    background-color: #5b3685;
+}
+
+/* LISTA DE CATEGORIAS */
+
+.titulo-lista-categorias {
+    color: #4c3575;
+    font-size: 23px;
+    margin-bottom: 20px;
+}
+
+.lista-categorias {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 20px;
+}
+
+.card-categoria {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    background: white;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    padding: 22px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+.card-categoria h3 {
+    color: #6b7280;
+    margin-bottom: 8px;
+}
+
+.card-categoria p {
+    color: #718096;
+    font-size: 14px;
+}
+
+/* BOTÕES DE AÇÃO */
+
+.acoes-categoria {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+/* RESPONSIVIDADE */
+
+@media (max-width: 600px) {
+    .conteudo-categorias {
+        padding: 30px 18px;
+    }
+
+    .conteudo-categorias h1 {
+        font-size: 26px;
+    }
+
+    .formulario-categoria button {
+        width: 100%;
+    }
+}

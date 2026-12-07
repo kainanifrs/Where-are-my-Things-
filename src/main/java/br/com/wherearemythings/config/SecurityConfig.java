@@ -91,12 +91,12 @@ public class SecurityConfig {
                         // Gerenciamento de categorias: somente ADMIN
                         .requestMatchers("/api/categorias/**").hasRole("ADMIN")
 
-                        // Consulta e cadastro de objetos
+                        // Consulta, cadastro, edição e exclusão de objetos
+                        // A propriedade é validada no ObjetoService
                         .requestMatchers(HttpMethod.GET, "/api/objetos/**").authenticated()
                         .requestMatchers(HttpMethod.POST, "/api/objetos/**").authenticated()
-
-                        // Exclusão de objetos: somente ADMIN
-                        .requestMatchers(HttpMethod.DELETE, "/api/objetos/**").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.PUT, "/api/objetos/**").authenticated()
+                        .requestMatchers(HttpMethod.DELETE, "/api/objetos/**").authenticated()
 
                         // Consulta e cadastro de registros
                         .requestMatchers(HttpMethod.GET, "/api/registros/**").authenticated()
@@ -106,11 +106,9 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.DELETE, "/api/registros/**").hasRole("ADMIN")
 
                         // Consulta de usuários: autenticado
-                        // O UsuarioController verificará se é o próprio usuário ou ADMIN
                         .requestMatchers(HttpMethod.GET, "/api/usuarios/**").authenticated()
 
                         // Exclusão de usuários: autenticado
-                        // O UsuarioController verificará se é o próprio usuário ou ADMIN
                         .requestMatchers(HttpMethod.DELETE, "/api/usuarios/**").authenticated()
 
                         // Demais requisições exigem autenticação

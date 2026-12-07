@@ -1,7 +1,11 @@
+
 package br.com.wherearemythings.controller;
 
 import br.com.wherearemythings.entity.Objeto;
 import br.com.wherearemythings.service.ObjetoService;
+
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -10,6 +14,7 @@ import java.util.List;
 @RequestMapping("/api/objetos")
 @CrossOrigin(origins = "http://localhost:5173")
 public class ObjetoController {
+
     private final ObjetoService objetoService;
 
     public ObjetoController(ObjetoService objetoService) {
@@ -27,12 +32,33 @@ public class ObjetoController {
     }
 
     @PostMapping
-    public Objeto salvar(@RequestBody Objeto objeto) {
-        return objetoService.salvar(objeto);
+    public Objeto salvar(
+            @RequestBody Objeto objeto,
+            @AuthenticationPrincipal Jwt jwt) {
+
+        Long idUsuario = jwt.getClaim("idUsuario");
+
+        return objetoService.salvar(objeto, idUsuario);
+    }
+
+    @PutMapping("/{id}")
+    public Objeto editar(
+            @PathVariable Long id,
+            @RequestBody Objeto objeto,
+            @AuthenticationPrincipal Jwt jwt) {
+
+        Long idUsuario = jwt.getClaim("idUsuario");
+
+        return objetoService.editar(id, objeto, idUsuario);
     }
 
     @DeleteMapping("/{id}")
-    public void excluir(@PathVariable Long id) {
-        objetoService.excluir(id);
+    public void excluir(
+            @PathVariable Long id,
+            @AuthenticationPrincipal Jwt jwt) {
+
+        Long idUsuario = jwt.getClaim("idUsuario");
+
+        objetoService.excluir(id, idUsuario);
     }
 }

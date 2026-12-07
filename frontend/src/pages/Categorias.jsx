@@ -1,11 +1,11 @@
 import "./Categorias.css";
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
+import Navbar from "../components/Navbar";
 
 function Categorias() {
     const navigate = useNavigate();
 
-    const nomeUsuario = sessionStorage.getItem("nomeUsuario");
     const tipoUsuario = sessionStorage.getItem("tipoUsuario");
     const token = sessionStorage.getItem("token");
 
@@ -13,6 +13,7 @@ function Categorias() {
     const [nomeCategoria, setNomeCategoria] = useState("");
     const [carregando, setCarregando] = useState(true);
 
+    // Verificar se o usuário está logado e se é ADMIN
     useEffect(() => {
         if (!sessionStorage.getItem("idUsuario")) {
             navigate("/login");
@@ -24,14 +25,18 @@ function Categorias() {
         }
     }, []);
 
+    // Buscar categorias
     useEffect(() => {
         async function buscarCategorias() {
             try {
-                const resposta = await fetch("http://localhost:8080/api/categorias", {
-                    headers: {
-                        "Authorization": `Bearer ${token}`
+                const resposta = await fetch(
+                    "http://localhost:8080/api/categorias",
+                    {
+                        headers: {
+                            "Authorization": `Bearer ${token}`
+                        }
                     }
-                });
+                );
 
                 if (!resposta.ok) {
                     throw new Error("Erro ao buscar categorias.");
@@ -50,6 +55,7 @@ function Categorias() {
         buscarCategorias();
     }, []);
 
+    // Cadastrar categoria
     async function cadastrarCategoria(evento) {
         evento.preventDefault();
 
@@ -59,16 +65,19 @@ function Categorias() {
         }
 
         try {
-            const resposta = await fetch("http://localhost:8080/api/categorias", {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json",
-                    "Authorization": `Bearer ${token}`
-                },
-                body: JSON.stringify({
-                    nome: nomeCategoria
-                })
-            });
+            const resposta = await fetch(
+                "http://localhost:8080/api/categorias",
+                {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "Authorization": `Bearer ${token}`
+                    },
+                    body: JSON.stringify({
+                        nome: nomeCategoria
+                    })
+                }
+            );
 
             if (!resposta.ok) {
                 throw new Error("Não foi possível cadastrar a categoria.");
@@ -86,24 +95,31 @@ function Categorias() {
         }
     }
 
+    // Editar categoria
     async function editarCategoria(categoria) {
-        const novoNome = prompt("Digite o novo nome da categoria:", categoria.nome);
+        const novoNome = prompt(
+            "Digite o novo nome da categoria:",
+            categoria.nome
+        );
 
         if (!novoNome || !novoNome.trim()) {
             return;
         }
 
         try {
-            const resposta = await fetch(`http://localhost:8080/api/categorias/${categoria.idCategoria}`, {
-                method: "PUT",
-                headers: {
-                    "Content-Type": "application/json",
-                    "Authorization": `Bearer ${token}`
-                },
-                body: JSON.stringify({
-                    nome: novoNome
-                })
-            });
+            const resposta = await fetch(
+                `http://localhost:8080/api/categorias/${categoria.idCategoria}`,
+                {
+                    method: "PUT",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "Authorization": `Bearer ${token}`
+                    },
+                    body: JSON.stringify({
+                        nome: novoNome
+                    })
+                }
+            );
 
             if (!resposta.ok) {
                 throw new Error("Não foi possível editar a categoria.");
@@ -124,20 +140,26 @@ function Categorias() {
         }
     }
 
+    // Desativar categoria
     async function desativarCategoria(idCategoria) {
-        const confirmar = window.confirm("Tem certeza que deseja desativar esta categoria?");
+        const confirmar = window.confirm(
+            "Tem certeza que deseja desativar esta categoria?"
+        );
 
         if (!confirmar) {
             return;
         }
 
         try {
-            const resposta = await fetch(`http://localhost:8080/api/categorias/${idCategoria}/desativar`, {
-                method: "PATCH",
-                headers: {
-                    "Authorization": `Bearer ${token}`
+            const resposta = await fetch(
+                `http://localhost:8080/api/categorias/${idCategoria}/desativar`,
+                {
+                    method: "PATCH",
+                    headers: {
+                        "Authorization": `Bearer ${token}`
+                    }
                 }
-            });
+            );
 
             if (!resposta.ok) {
                 throw new Error("Não foi possível desativar a categoria.");
@@ -156,24 +178,80 @@ function Categorias() {
         }
     }
 
+    // Ativar categoria
+    async function ativarCategoria(idCategoria) {
+        try {
+            const resposta = await fetch(
+                `http://localhost:8080/api/categorias/${idCategoria}/ativar`,
+                {
+                    method: "PATCH",
+                    headers: {
+                        "Authorization": `Bearer ${token}`
+                    }
+                }
+            );
+
+            if (!resposta.ok) {
+                throw new Error("Não foi possível ativar a categoria.");
+            }
+
+            setCategorias(categorias.map((categoria) =>
+                categoria.idCategoria === idCategoria
+                    ? { ...categoria, ativa: true }
+                    : categoria
+            ));
+
+            alert("Categoria ativada com sucesso!");
+
+        } catch (erro) {
+            alert(erro.message);
+        }
+    }
+
+    // Remover categoria
+    async function removerCategoria(idCategoria) {
+        const confirmar = window.confirm(
+            "Tem certeza que deseja remover permanentemente esta categoria? Essa ação não poderá ser desfeita."
+        );
+
+        if (!confirmar) {
+            return;
+        }
+
+        try {
+            const resposta = await fetch(
+                `http://localhost:8080/api/categorias/${idCategoria}`,
+                {
+                    method: "DELETE",
+                    headers: {
+                        "Authorization": `Bearer ${token}`
+                    }
+                }
+            );
+
+            if (!resposta.ok) {
+                const erro = await resposta.json().catch(() => null);
+
+                throw new Error(
+                    erro?.message || "Não foi possível remover a categoria."
+                );
+            }
+
+            setCategorias(categorias.filter(
+                (categoria) => categoria.idCategoria !== idCategoria
+            ));
+
+            alert("Categoria removida com sucesso!");
+
+        } catch (erro) {
+            alert(erro.message);
+        }
+    }
+
     return (
         <main className="pagina-categorias">
-            <header className="cabecalho-categorias">
-                <div>
-                    <h2>Where are my Things</h2>
-                    <p>Gerenciamento administrativo</p>
-                </div>
 
-                <div className="usuario-logado">
-                    <span>Olá, {nomeUsuario}!</span>
-                    <button onClick={() => {
-                        sessionStorage.clear();
-                        navigate("/login");
-                    }}>
-                        Sair
-                    </button>
-                </div>
-            </header>
+            <Navbar />
 
             <div className="conteudo-categorias">
 
@@ -192,7 +270,9 @@ function Categorias() {
                         type="text"
                         placeholder="Digite o nome da categoria..."
                         value={nomeCategoria}
-                        onChange={(evento) => setNomeCategoria(evento.target.value)}
+                        onChange={(evento) =>
+                            setNomeCategoria(evento.target.value)
+                        }
                     />
 
                     <button type="submit">
@@ -228,19 +308,29 @@ function Categorias() {
 
                                 <div className="acoes-categoria">
 
-                                    <button
-                                        onClick={() => editarCategoria(categoria)}
-                                    >
+                                    <button onClick={() => editarCategoria(categoria)}>
                                         Editar
                                     </button>
 
-                                    {categoria.ativa && (
-                                        <button
-                                            onClick={() => desativarCategoria(categoria.idCategoria)}
-                                        >
+                                    {categoria.ativa ? (
+                                        <button onClick={() =>
+                                            desativarCategoria(categoria.idCategoria)
+                                        }>
                                             Desativar
                                         </button>
+                                    ) : (
+                                        <button onClick={() =>
+                                            ativarCategoria(categoria.idCategoria)
+                                        }>
+                                            Ativar
+                                        </button>
                                     )}
+
+                                    <button onClick={() =>
+                                        removerCategoria(categoria.idCategoria)
+                                    }>
+                                        Remover
+                                    </button>
 
                                 </div>
                             </article>

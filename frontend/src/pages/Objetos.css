@@ -1,77 +1,19 @@
-.cabecalho-objetos {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 20px;
-    padding: 25px 45px;
-    background: linear-gradient(135deg, #667eea, #764ba2, #a855f7);
-    color: white;
-    border-radius: 14px;
-    margin-bottom: 35px;
-}
 
-.cabecalho-objetos h2 {
-    color: white;
-    font-size: 25px;
-    margin-bottom: 5px;
-}
-
-.cabecalho-objetos p {
-    color: #eee7ff;
-    font-size: 13px;
-    letter-spacing: 2px;
-    text-transform: uppercase;
-}
-
-.usuario-logado {
-    display: flex;
-    align-items: center;
-    gap: 18px;
-}
-
-.usuario-logado span {
-    color: white;
-    font-weight: 500;
-}
-
-.usuario-logado button {
-    background-color: white;
-    color: #764ba2;
-    border: none;
-    border-radius: 8px;
-    padding: 10px 20px;
-    font-size: 14px;
-    font-weight: 600;
-    cursor: pointer;
-    transition: background-color 0.2s;
-}
-
-.usuario-logado button:hover {
-    background-color: #eee7ff;
-}
-
-.usuario-logado a {
-    background-color: white;
-    color: #764ba2;
-    border: none;
-    border-radius: 8px;
-    padding: 10px 20px;
-    font-size: 14px;
-    font-weight: 600;
-    text-decoration: none;
-    cursor: pointer;
-    transition: background-color 0.2s;
-}
-
-.usuario-logado a:hover {
-    background-color: #eee7ff;
-}
+/* PÁGINA DE OBJETOS */
 
 .pagina-objetos {
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+.conteudo-objetos {
     max-width: 1100px;
     margin: 0 auto;
     padding: 50px 25px;
+    box-sizing: border-box;
 }
 
 .conteudo-objetos h1 {
@@ -86,6 +28,8 @@
     line-height: 1.6;
     margin-bottom: 30px;
 }
+
+/* FILTROS */
 
 .filtros-objetos {
     display: flex;
@@ -106,6 +50,8 @@
     flex: 1;
     min-width: 200px;
 }
+
+/* LISTA DE OBJETOS */
 
 .lista-objetos {
     display: grid;
@@ -131,17 +77,6 @@
     margin-bottom: 10px;
     line-height: 1.5;
 }
-
-@media (max-width: 600px) {
-    .pagina-objetos {
-        padding: 30px 18px;
-    }
-
-    .conteudo-objetos h1 {
-        font-size: 26px;
-    }
-}
-
 
 /* FORMULÁRIO DE CADASTRO DE OBJETOS */
 
@@ -232,6 +167,60 @@
     opacity: 0.6;
     cursor: not-allowed;
     transform: none;
+}
+
+/* BOTÃO CADASTRAR OBJETO */
+
+.btn-cadastrar-objeto {
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: white;
+    border: none;
+    border-radius: 9px;
+    padding: 13px 24px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    margin-bottom: 25px;
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.btn-cadastrar-objeto:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 14px rgba(118, 75, 162, 0.25);
+}
+
+/* ETIQUETAS DE TIPO DE REGISTRO */
+
+.etiqueta-tipo {
+    display: inline-block;
+    padding: 6px 12px;
+    margin-bottom: 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+}
+
+.etiqueta-tipo.perdido {
+    background-color: #fee2e2;
+    color: #b91c1c;
+}
+
+.etiqueta-tipo.encontrado {
+    background-color: #dcfce7;
+    color: #15803d;
+}
+
+/* RESPONSIVIDADE */
+
+@media (max-width: 600px) {
+    .conteudo-objetos {
+        padding: 30px 18px;
+    }
+
+    .conteudo-objetos h1 {
+        font-size: 26px;
+    }
 }
 
 @media (max-width: 650px) {

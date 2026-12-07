@@ -1,11 +1,12 @@
+
 import "./Objetos.css";
 import { useState, useEffect } from "react";
-import { useNavigate, Link } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
+import Navbar from "../components/Navbar";
 
 function CadastrarObjeto() {
     const navigate = useNavigate();
 
-    const nomeUsuario = sessionStorage.getItem("nomeUsuario");
     const idUsuario = sessionStorage.getItem("idUsuario");
     const token = sessionStorage.getItem("token");
 
@@ -139,8 +140,7 @@ function CadastrarObjeto() {
                         localOcorrencia: {
                             idLocal: Number(localSelecionado)
                         },
-                        dataOcorrencia,
-                        observacao
+                        dataOcorrencia
                     })
                 }
             );
@@ -162,25 +162,9 @@ function CadastrarObjeto() {
         }
     }
 
-    function sair() {
-        sessionStorage.clear();
-        navigate("/login");
-    }
-
     return (
         <main className="pagina-objetos">
-            <header className="cabecalho-objetos">
-                <div>
-                    <h2>Where are my Things</h2>
-                    <p>Achados e Perdidos</p>
-                </div>
-
-                <div className="usuario-logado">
-                    <span>Olá, {nomeUsuario}!</span>
-                    <Link to="/objetos">Voltar aos objetos</Link>
-                    <button onClick={sair}>Sair</button>
-                </div>
-            </header>
+            <Navbar />
 
             <div className="conteudo-objetos">
                 <h1>Cadastrar objeto</h1>

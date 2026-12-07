@@ -44,4 +44,14 @@ public class CategoriaController {
     public void desativar(@PathVariable Long id) {
         categoriaService.desativar(id);
     }
+
+    @PatchMapping("/{id}/ativar")
+    public void ativar(@PathVariable Long id) {
+        categoriaService.ativar(id);
+    }
+
+    @DeleteMapping("/{id}")
+    public void excluir(@PathVariable Long id) {
+        categoriaService.excluir(id);
+    }
 }

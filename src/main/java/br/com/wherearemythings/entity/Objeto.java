@@ -1,12 +1,15 @@
+
 package br.com.wherearemythings.entity;
+
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
 
 @Entity
-@Table(name="objeto")
+@Table(name = "objeto")
 public class Objeto {
+
     @Id
-    @GeneratedValue(strategy=GenerationType.IDENTITY)
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id_objeto")
     private Long idObjeto;
 
@@ -19,6 +22,10 @@ public class Objeto {
     @ManyToOne
     @JoinColumn(name = "id_categoria", nullable = false)
     private Categoria categoria;
+
+    @ManyToOne
+    @JoinColumn(name = "id_usuario", nullable = false)
+    private Usuario usuario;
 
     @Column(name = "marca", length = 50)
     private String marca;
@@ -64,6 +71,14 @@ public class Objeto {
         this.categoria = categoria;
     }
 
+    public Usuario getUsuario() {
+        return usuario;
+    }
+
+    public void setUsuario(Usuario usuario) {
+        this.usuario = usuario;
+    }
+
     public String getMarca() {
         return marca;
     }
@@ -89,7 +104,6 @@ public class Objeto {
     }
 
     public LocalDateTime getDataCadastro() {
-
         return dataCadastro;
     }
 

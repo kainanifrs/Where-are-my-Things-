@@ -1,12 +1,11 @@
 
 import "./Objetos.css";
 import { useState, useEffect } from "react";
-import { useNavigate, Link } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
+import Navbar from "../components/Navbar";
 
 function Objetos() {
     const navigate = useNavigate();
-    const nomeUsuario = sessionStorage.getItem("nomeUsuario");
-    const tipoUsuario = sessionStorage.getItem("tipoUsuario");
 
     const [pesquisa, setPesquisa] = useState("");
     const [objetos, setObjetos] = useState([]);
@@ -31,11 +30,14 @@ function Objetos() {
             try {
                 const token = sessionStorage.getItem("token");
 
-                const resposta = await fetch("http://localhost:8080/api/objetos", {
-                    headers: {
-                        "Authorization": `Bearer ${token}`
+                const resposta = await fetch(
+                    "http://localhost:8080/api/objetos",
+                    {
+                        headers: {
+                            "Authorization": `Bearer ${token}`
+                        }
                     }
-                });
+                );
 
                 const dados = await resposta.json();
                 setObjetos(dados);
@@ -55,11 +57,14 @@ function Objetos() {
             try {
                 const token = sessionStorage.getItem("token");
 
-                const resposta = await fetch("http://localhost:8080/api/registros", {
-                    headers: {
-                        "Authorization": `Bearer ${token}`
+                const resposta = await fetch(
+                    "http://localhost:8080/api/registros",
+                    {
+                        headers: {
+                            "Authorization": `Bearer ${token}`
+                        }
                     }
-                });
+                );
 
                 const dados = await resposta.json();
                 setRegistros(dados);
@@ -78,11 +83,14 @@ function Objetos() {
             try {
                 const token = sessionStorage.getItem("token");
 
-                const resposta = await fetch("http://localhost:8080/api/categorias/ativas", {
-                    headers: {
-                        "Authorization": `Bearer ${token}`
+                const resposta = await fetch(
+                    "http://localhost:8080/api/categorias/ativas",
+                    {
+                        headers: {
+                            "Authorization": `Bearer ${token}`
+                        }
                     }
-                });
+                );
 
                 const dados = await resposta.json();
                 setCategorias(dados);
@@ -101,11 +109,14 @@ function Objetos() {
             try {
                 const token = sessionStorage.getItem("token");
 
-                const resposta = await fetch("http://localhost:8080/api/locais/ativos", {
-                    headers: {
-                        "Authorization": `Bearer ${token}`
+                const resposta = await fetch(
+                    "http://localhost:8080/api/locais/ativos",
+                    {
+                        headers: {
+                            "Authorization": `Bearer ${token}`
+                        }
                     }
-                });
+                );
 
                 if (!resposta.ok) {
                     throw new Error("Erro ao buscar locais.");
@@ -121,11 +132,6 @@ function Objetos() {
 
         buscarLocais();
     }, []);
-
-    function sair() {
-        sessionStorage.clear();
-        navigate("/login");
-    }
 
     const objetosFiltrados = objetos.filter((objeto) => {
         const correspondePesquisa = objeto.nome.toLowerCase().includes(pesquisa.toLowerCase());
@@ -144,39 +150,24 @@ function Objetos() {
                 String(registro.localOcorrencia?.idLocal) === String(localSelecionado)
             );
 
-        return correspondePesquisa && correspondeTipo && correspondeCategoria && correspondeLocal;
+        return correspondePesquisa &&
+            correspondeTipo &&
+            correspondeCategoria &&
+            correspondeLocal;
     });
 
     return (
         <main className="pagina-objetos">
-            <header className="cabecalho-objetos">
-                <div>
-                    <h2>Where are my Things</h2>
-                    <p>Achados e Perdidos</p>
-                </div>
-
-                <div className="usuario-logado">
-                    <span>Olá, {nomeUsuario}!</span>
-
-                    {tipoUsuario === "ADMIN" && (
-                        <Link to="/categorias">
-                            Gerenciar categorias
-                        </Link>
-                    )}
-
-                    {tipoUsuario === "ADMIN" && (
-                        <Link to="/locais">Gerenciar locais</Link>
-                    )}
-
-                    <button onClick={sair}>Sair</button>
-                </div>
-            </header>
+            <Navbar />
 
             <div className="conteudo-objetos">
                 <h1>Objetos perdidos e encontrados</h1>
 
-                <button onClick={() => navigate("/cadastrar-objeto")}>
-                    Cadastrar objeto
+                <button
+                    className="btn-cadastrar-objeto"
+                    onClick={() => navigate("/cadastrar-objeto")}
+                >
+                    + Cadastrar objeto
                 </button>
 
                 <p className="descricao-objetos">
@@ -242,15 +233,22 @@ function Objetos() {
                     ) : (
                         objetosFiltrados.map((objeto) => (
                             <article className="card-objeto" key={objeto.idObjeto}>
+
                                 {registros
                                     .filter((registro) =>
                                         String(registro.objeto.idObjeto) === String(objeto.idObjeto)
                                     )
                                     .map((registro) => (
-                                        <p key={registro.idRegistro}>
-                                            <strong>Local: </strong>
-                                            {registro.localOcorrencia?.nome}
-                                        </p>
+                                        <div key={registro.idRegistro}>
+                                            <span className={`etiqueta-tipo ${registro.tipoRegistro === "PERDIDO" ? "perdido" : "encontrado"}`}>
+                                                {registro.tipoRegistro}
+                                            </span>
+
+                                            <p>
+                                                <strong>Local: </strong>
+                                                {registro.localOcorrencia?.nome}
+                                            </p>
+                                        </div>
                                     ))
                                 }
 

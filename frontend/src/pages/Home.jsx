@@ -1,28 +1,50 @@
+
 import { Link } from "react-router-dom";
+import Navbar from "../components/Navbar";
 
 function Home() {
+    const idUsuario = sessionStorage.getItem("idUsuario");
+    const nomeUsuario = sessionStorage.getItem("nomeUsuario");
+
     return (
-        <main>
-            <header>
-                <h1>Where Are My Things?</h1>
-                <p>
-                    Encontre o que você perdeu. Ajude alguém a encontrar o que procura.
-                </p>
-                <nav>
-                    <a href="#inicio">Início</a>
-                    <Link to="/objetos">Ver objetos</Link>
-                    <a href="#registro">Registrar objeto</a>
-                    <a href="#login">Entrar / Cadastrar</a>
-                </nav>
-            </header>
-            <section id="inicio">
+        <main className="pagina-inicial">
+            <Navbar />
+
+            <section className="conteudo-inicial">
+                {idUsuario && nomeUsuario &&(
+                    <div className="boas-vindas">
+                        <h2>Olá {nomeUsuario}! 👋</h2>
+                        <p>Bem-Vindo</p>
+                    </div>
+                )}
+
                 <h2>Perdeu ou encontrou algum objeto?</h2>
+
                 <p>
                     Nossa plataforma ajuda a conectar pessoas que perderam
                     objetos com aquelas que os encontraram.
                 </p>
-                <button>Ver objetos</button>
-                <button>Registrar objeto</button>
+
+                <p>
+                    Consulte os registros disponíveis ou cadastre um objeto
+                    perdido ou encontrado para ajudar outras pessoas.
+                </p>
+
+                <div className="acoes-inicial">
+                    <Link to="/objetos" className="botao-inicial">
+                        Ver objetos
+                    </Link>
+
+                    {idUsuario ? (
+                        <Link to="/cadastrar-objeto" className="botao-inicial">
+                            Registrar objeto
+                        </Link>
+                    ) : (
+                        <Link to="/login" className="botao-inicial">
+                            Entrar para registrar
+                        </Link>
+                    )}
+                </div>
             </section>
         </main>
     );
