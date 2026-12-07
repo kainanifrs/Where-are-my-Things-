@@ -89,6 +89,7 @@ public class Objeto {
     }
 
     public LocalDateTime getDataCadastro() {
+
         return dataCadastro;
     }
 

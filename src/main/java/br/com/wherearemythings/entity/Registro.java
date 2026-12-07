@@ -22,8 +22,9 @@ public class Registro {
     @Column(name = "tipo_registro", nullable = false, length = 150)
     private String tipoRegistro;
 
-    @Column(name = "local_ocorrencia", nullable = false)
-    private String localOcorrencia;
+    @ManyToOne
+    @JoinColumn(name = "id_local", nullable = false)
+    private LocalOcorrencia localOcorrencia;
 
     @Column(name = "data_ocorrencia", nullable = false)
     private  LocalDateTime dataOcorrencia;
@@ -69,11 +70,11 @@ public class Registro {
         this.tipoRegistro = tipoRegistro;
     }
 
-    public String getLocalOcorrencia() {
+    public LocalOcorrencia getLocalOcorrencia() {
         return localOcorrencia;
     }
 
-    public void setLocalOcorrencia(String localOcorrencia) {
+    public void setLocalOcorrencia(LocalOcorrencia localOcorrencia) {
         this.localOcorrencia = localOcorrencia;
     }
 

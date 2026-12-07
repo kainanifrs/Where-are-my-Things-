@@ -141,3 +141,112 @@
         font-size: 26px;
     }
 }
+
+
+/* FORMULÁRIO DE CADASTRO DE OBJETOS */
+
+.conteudo-objetos form {
+    max-width: 850px;
+    margin: 30px auto;
+    padding: 35px;
+    background-color: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 16px;
+    box-shadow: 0 5px 20px rgba(76, 53, 117, 0.10);
+
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 22px;
+}
+
+.conteudo-objetos form > div {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.conteudo-objetos form label {
+    color: #4c3575;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.conteudo-objetos form input,
+.conteudo-objetos form select,
+.conteudo-objetos form textarea {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 12px 14px;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    background-color: #faf9fd;
+    color: #374151;
+    font-family: inherit;
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.conteudo-objetos form input,
+.conteudo-objetos form select {
+    min-height: 44px;
+}
+
+.conteudo-objetos form textarea {
+    min-height: 100px;
+    resize: vertical;
+}
+
+.conteudo-objetos form input:focus,
+.conteudo-objetos form select:focus,
+.conteudo-objetos form textarea:focus {
+    border-color: #764ba2;
+    box-shadow: 0 0 0 3px rgba(118, 75, 162, 0.12);
+}
+
+.conteudo-objetos form > div:nth-child(2),
+.conteudo-objetos form > div:nth-child(9) {
+    grid-column: 1 / -1;
+}
+
+.conteudo-objetos form button {
+    grid-column: 1 / -1;
+    padding: 14px;
+    margin-top: 5px;
+    border: none;
+    border-radius: 9px;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: white;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.conteudo-objetos form button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 14px rgba(118, 75, 162, 0.25);
+}
+
+.conteudo-objetos form button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none;
+}
+
+@media (max-width: 650px) {
+    .conteudo-objetos form {
+        grid-template-columns: 1fr;
+        padding: 22px;
+        gap: 18px;
+    }
+
+    .conteudo-objetos form > div:nth-child(2),
+    .conteudo-objetos form > div:nth-child(9) {
+        grid-column: auto;
+    }
+
+    .conteudo-objetos form button {
+        grid-column: auto;
+    }
+}
