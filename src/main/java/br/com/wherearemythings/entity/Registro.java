@@ -35,6 +35,10 @@ public class Registro {
     @Column(name = "status", nullable = false, length = 20)
     private String status = "ATIVO";
 
+    @ManyToOne
+    @JoinColumn(name = "id_registro_relacionado")
+    private Registro registroRelacionado;
+
     @Column(name = "data_registro", insertable = false, updatable = false)
     private LocalDateTime dataRegistro;
 
@@ -108,5 +112,13 @@ public class Registro {
 
     public void setDataRegistro(LocalDateTime dataRegistro) {
         this.dataRegistro = dataRegistro;
+    }
+
+    public Registro getRegistroRelacionado() {
+        return registroRelacionado;
+    }
+
+    public void setRegistroRelacionado(Registro registroRelacionado) {
+        this.registroRelacionado = registroRelacionado;
     }
 }

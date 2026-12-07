@@ -1,7 +1,10 @@
+
 package br.com.wherearemythings.controller;
 
 import br.com.wherearemythings.entity.Registro;
 import br.com.wherearemythings.service.RegistroService;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -10,6 +13,7 @@ import java.util.List;
 @RequestMapping("/api/registros")
 @CrossOrigin(origins = "http://localhost:5173")
 public class RegistroController {
+
     private final RegistroService registroService;
 
     public RegistroController(RegistroService registroService) {
@@ -29,6 +33,16 @@ public class RegistroController {
     @PostMapping
     public Registro salvar(@RequestBody Registro registro) {
         return registroService.salvar(registro);
+    }
+
+    @PatchMapping("/{id}/encontrado")
+    public Registro marcarComoEncontrado(
+            @PathVariable Long id,
+            @AuthenticationPrincipal Jwt jwt) {
+
+        Long idUsuario = jwt.getClaim("idUsuario");
+
+        return registroService.marcarComoEncontrado(id, idUsuario);
     }
 
     @DeleteMapping("/{id}")
