@@ -35,14 +35,42 @@ public class RegistroController {
         return registroService.salvar(registro);
     }
 
-    @PatchMapping("/{id}/encontrado")
-    public Registro marcarComoEncontrado(
+    // Usuário informa que encontrou um objeto perdido
+    @PostMapping("/{idRegistroOriginal}/encontrado")
+    public Registro registrarEncontrado(
+            @PathVariable Long idRegistroOriginal,
+            @RequestBody Registro dados,
+            @AuthenticationPrincipal Jwt jwt) {
+
+        Long idUsuario = jwt.getClaim("idUsuario");
+
+        return registroService.registrarEncontrado(
+                idRegistroOriginal,
+                dados,
+                idUsuario
+        );
+    }
+
+    // Proprietário confirma que o objeto é dele
+    @PatchMapping("/{id}/confirmar")
+    public Registro confirmarEncontrado(
             @PathVariable Long id,
             @AuthenticationPrincipal Jwt jwt) {
 
         Long idUsuario = jwt.getClaim("idUsuario");
 
-        return registroService.marcarComoEncontrado(id, idUsuario);
+        return registroService.confirmarEncontrado(id, idUsuario);
+    }
+
+    // Proprietário recusa o objeto encontrado
+    @PatchMapping("/{id}/recusar")
+    public Registro recusarEncontrado(
+            @PathVariable Long id,
+            @AuthenticationPrincipal Jwt jwt) {
+
+        Long idUsuario = jwt.getClaim("idUsuario");
+
+        return registroService.recusarEncontrado(id, idUsuario);
     }
 
     @DeleteMapping("/{id}")

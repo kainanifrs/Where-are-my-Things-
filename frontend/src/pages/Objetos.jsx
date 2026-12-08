@@ -15,20 +15,27 @@ function Objetos() {
     const [categorias, setCategorias] = useState([]);
     const [locais, setLocais] = useState([]);
 
-    const [tipoSelecionado, setTipoSelecionado] = useState("");
     const [categoriaSelecionada, setCategoriaSelecionada] = useState("");
     const [localSelecionado, setLocalSelecionado] = useState("");
 
     const [carregando, setCarregando] = useState(true);
     const [objetoEditando, setObjetoEditando] = useState(null);
     const [dadosEdicao, setDadosEdicao] = useState({});
+
+    const [registroEncontradoEditando, setRegistroEncontradoEditando] = useState(null);
+    const [dadosEncontrado, setDadosEncontrado] = useState({
+        idLocal: "",
+        dataOcorrencia: "",
+        observacao: ""
+    });
+
     const [mensagem, setMensagem] = useState("");
 
     useEffect(() => {
         if (!idUsuarioLogado) {
             navigate("/login");
         }
-    }, []);
+    }, [idUsuarioLogado, navigate]);
 
     // Busca os objetos
     useEffect(() => {
@@ -49,8 +56,7 @@ function Objetos() {
                     throw new Error("Erro ao buscar objetos.");
                 }
 
-                const dados = await resposta.json();
-                setObjetos(dados);
+                setObjetos(await resposta.json());
 
             } catch (erro) {
                 console.error("Erro ao buscar objetos:", erro);
@@ -81,8 +87,7 @@ function Objetos() {
                     throw new Error("Erro ao buscar registros.");
                 }
 
-                const dados = await resposta.json();
-                setRegistros(dados);
+                setRegistros(await resposta.json());
 
             } catch (erro) {
                 console.error("Erro ao buscar registros:", erro);
@@ -111,8 +116,7 @@ function Objetos() {
                     throw new Error("Erro ao buscar categorias.");
                 }
 
-                const dados = await resposta.json();
-                setCategorias(dados);
+                setCategorias(await resposta.json());
 
             } catch (erro) {
                 console.error("Erro ao buscar categorias:", erro);
@@ -141,8 +145,7 @@ function Objetos() {
                     throw new Error("Erro ao buscar locais.");
                 }
 
-                const dados = await resposta.json();
-                setLocais(dados);
+                setLocais(await resposta.json());
 
             } catch (erro) {
                 console.error("Erro ao buscar locais:", erro);
@@ -167,7 +170,6 @@ function Objetos() {
         setMensagem("");
     }
 
-    // Atualiza os campos do formulário
     function alterarCampo(evento) {
         const { name, value } = evento.target;
 
@@ -177,7 +179,7 @@ function Objetos() {
         }));
     }
 
-    // Salva as alterações
+    // Salva as alterações do objeto
     async function salvarEdicao(evento) {
         evento.preventDefault();
 
@@ -250,9 +252,7 @@ function Objetos() {
             `Deseja realmente excluir o objeto "${objeto.nome}"? Todos os registros relacionados a ele também serão excluídos.`
         );
 
-        if (!confirmar) {
-            return;
-        }
+        if (!confirmar) return;
 
         try {
             const token = sessionStorage.getItem("token");
@@ -297,21 +297,87 @@ function Objetos() {
         }
     }
 
-    // Marca o registro como encontrado
-    async function marcarComoEncontrado(registro) {
-        const confirmar = window.confirm(
-            `Você encontrou o objeto "${registro.objeto?.nome}"? O registro será marcado como resolvido.`
-        );
+    // Abre o formulário para informar que encontrou um objeto
+    function iniciarRegistroEncontrado(registro) {
+        setRegistroEncontradoEditando(registro);
 
-        if (!confirmar) {
-            return;
-        }
+        setDadosEncontrado({
+            idLocal: "",
+            dataOcorrencia: "",
+            observacao: ""
+        });
+
+        setMensagem("");
+    }
+
+    function alterarCampoEncontrado(evento) {
+        const { name, value } = evento.target;
+
+        setDadosEncontrado((anterior) => ({
+            ...anterior,
+            [name]: value
+        }));
+    }
+
+    // Envia o relato de objeto encontrado
+    async function enviarRegistroEncontrado(evento) {
+        evento.preventDefault();
 
         try {
             const token = sessionStorage.getItem("token");
 
             const resposta = await fetch(
-                `http://localhost:8080/api/registros/${registro.idRegistro}/encontrado`,
+                `http://localhost:8080/api/registros/${registroEncontradoEditando.idRegistro}/encontrado`,
+                {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        Authorization: `Bearer ${token}`
+                    },
+                    body: JSON.stringify({
+                        localOcorrencia: {
+                            idLocal: Number(dadosEncontrado.idLocal)
+                        },
+                        dataOcorrencia: dadosEncontrado.dataOcorrencia,
+                        observacao: dadosEncontrado.observacao
+                    })
+                }
+            );
+
+            if (!resposta.ok) {
+                const erro = await resposta.text();
+                throw new Error(erro || "Não foi possível enviar o relato.");
+            }
+
+            const novoRegistro = await resposta.json();
+
+            setRegistros((anteriores) => [
+                ...anteriores,
+                novoRegistro
+            ]);
+
+            setRegistroEncontradoEditando(null);
+            setMensagem("Relato enviado! O proprietário será avisado para confirmar.");
+
+        } catch (erro) {
+            console.error("Erro ao registrar objeto encontrado:", erro);
+            setMensagem("Erro ao enviar relato. Verifique os dados e tente novamente.");
+        }
+    }
+
+    // Proprietário confirma que o objeto é dele
+    async function confirmarEncontrado(registroOriginal, registroEncontrado) {
+        const confirmar = window.confirm(
+            "Você confirma que este é realmente o seu objeto?"
+        );
+
+        if (!confirmar) return;
+
+        try {
+            const token = sessionStorage.getItem("token");
+
+            const resposta = await fetch(
+                `http://localhost:8080/api/registros/${registroEncontrado.idRegistro}/confirmar`,
                 {
                     method: "PATCH",
                     headers: {
@@ -321,57 +387,102 @@ function Objetos() {
             );
 
             if (!resposta.ok) {
-                throw new Error("Não foi possível atualizar o registro.");
+                throw new Error("Não foi possível confirmar o objeto.");
             }
 
-            const registroAtualizado = await resposta.json();
-
             setRegistros((anteriores) =>
-                anteriores.map((item) =>
-                    item.idRegistro === registro.idRegistro
-                        ? registroAtualizado
-                        : item
-                )
+                anteriores.map((registro) => {
+                    if (registro.idRegistro === registroOriginal.idRegistro) {
+                        return { ...registro, status: "RESOLVIDO" };
+                    }
+
+                    if (registro.idRegistro === registroEncontrado.idRegistro) {
+                        return { ...registro, status: "CONFIRMADO" };
+                    }
+
+                    return registro;
+                })
             );
 
-            setMensagem("Objeto marcado como encontrado com sucesso!");
+            setMensagem("Objeto confirmado! O registro foi resolvido.");
 
         } catch (erro) {
-            console.error("Erro ao marcar objeto como encontrado:", erro);
-            setMensagem("Erro ao atualizar o registro. Tente novamente.");
+            console.error("Erro ao confirmar objeto:", erro);
+            setMensagem("Erro ao confirmar. Tente novamente.");
         }
     }
 
-    // Aplicação dos filtros
+    // Proprietário recusa o objeto encontrado
+    async function recusarEncontrado(registroEncontrado) {
+        const confirmar = window.confirm(
+            "Você confirma que este objeto NÃO é seu?"
+        );
+
+        if (!confirmar) return;
+
+        try {
+            const token = sessionStorage.getItem("token");
+
+            const resposta = await fetch(
+                `http://localhost:8080/api/registros/${registroEncontrado.idRegistro}/recusar`,
+                {
+                    method: "PATCH",
+                    headers: {
+                        Authorization: `Bearer ${token}`
+                    }
+                }
+            );
+
+            if (!resposta.ok) {
+                throw new Error("Não foi possível recusar o relato.");
+            }
+
+            setRegistros((anteriores) =>
+                anteriores.map((registro) =>
+                    registro.idRegistro === registroEncontrado.idRegistro
+                        ? { ...registro, status: "RECUSADO" }
+                        : registro
+                )
+            );
+
+            setMensagem("Relato recusado. O objeto continua anunciado como perdido.");
+
+        } catch (erro) {
+            console.error("Erro ao recusar relato:", erro);
+            setMensagem("Erro ao recusar relato. Tente novamente.");
+        }
+    }
+
+    // Considera somente os registros originais de objetos perdidos
     const objetosFiltrados = objetos.filter((objeto) => {
-        const correspondePesquisa = objeto.nome
+        const correspondePesquisa = (objeto.nome || "")
             .toLowerCase()
             .includes(pesquisa.toLowerCase());
-
-        const correspondeTipo =
-            tipoSelecionado === "" ||
-            registros.some((registro) =>
-                String(registro.objeto.idObjeto) === String(objeto.idObjeto) &&
-                registro.tipoRegistro === tipoSelecionado
-            );
 
         const correspondeCategoria =
             categoriaSelecionada === "" ||
             String(objeto.categoria?.idCategoria) ===
             String(categoriaSelecionada);
 
+        const registrosOriginais = registros.filter(
+            (registro) =>
+                String(registro.objeto?.idObjeto) === String(objeto.idObjeto) &&
+                registro.tipoRegistro === "PERDIDO" &&
+                !registro.registroRelacionado
+        );
+
         const correspondeLocal =
             localSelecionado === "" ||
-            registros.some((registro) =>
-                String(registro.objeto.idObjeto) === String(objeto.idObjeto) &&
-                String(registro.localOcorrencia?.idLocal) ===
-                String(localSelecionado)
+            registrosOriginais.some(
+                (registro) =>
+                    String(registro.localOcorrencia?.idLocal) ===
+                    String(localSelecionado)
             );
 
         return correspondePesquisa &&
-            correspondeTipo &&
             correspondeCategoria &&
-            correspondeLocal;
+            correspondeLocal &&
+            registrosOriginais.length > 0;
     });
 
     return (
@@ -380,7 +491,7 @@ function Objetos() {
 
             <div className="conteudo-objetos">
 
-                <h1>Objetos perdidos e encontrados</h1>
+                <h1>Mural de objetos perdidos</h1>
 
                 <button
                     className="btn-cadastrar-objeto"
@@ -390,8 +501,8 @@ function Objetos() {
                 </button>
 
                 <p className="descricao-objetos">
-                    Confira os objetos registrados na plataforma e encontre
-                    aquilo que você está procurando.
+                    Confira os objetos perdidos registrados na plataforma.
+                    Se encontrar algum deles, avise o proprietário!
                 </p>
 
                 {mensagem && (
@@ -406,15 +517,6 @@ function Objetos() {
                         value={pesquisa}
                         onChange={(evento) => setPesquisa(evento.target.value)}
                     />
-
-                    <select
-                        value={tipoSelecionado}
-                        onChange={(evento) => setTipoSelecionado(evento.target.value)}
-                    >
-                        <option value="">Todos os tipos</option>
-                        <option value="PERDIDO">Perdido</option>
-                        <option value="ENCONTRADO">Encontrado</option>
-                    </select>
 
                     <select
                         value={categoriaSelecionada}
@@ -454,7 +556,7 @@ function Objetos() {
                     {carregando ? (
                         <p>Carregando objetos...</p>
                     ) : objetosFiltrados.length === 0 ? (
-                        <p>Nenhum objeto encontrado.</p>
+                        <p>Nenhum objeto perdido encontrado.</p>
                     ) : (
                         objetosFiltrados.map((objeto) => {
 
@@ -462,10 +564,12 @@ function Objetos() {
                                 String(objeto.usuario?.idUsuario) ===
                                 String(idUsuarioLogado);
 
-                            const registrosDoObjeto = registros.filter(
+                            const registrosOriginais = registros.filter(
                                 (registro) =>
                                     String(registro.objeto?.idObjeto) ===
-                                    String(objeto.idObjeto)
+                                    String(objeto.idObjeto) &&
+                                    registro.tipoRegistro === "PERDIDO" &&
+                                    !registro.registroRelacionado
                             );
 
                             return (
@@ -473,57 +577,6 @@ function Objetos() {
                                     className="card-objeto"
                                     key={objeto.idObjeto}
                                 >
-
-                                    {registrosDoObjeto.map((registro) => {
-
-                                        const registroDoUsuario =
-                                            String(registro.usuario?.idUsuario) ===
-                                            String(idUsuarioLogado);
-
-                                        const podeMarcarComoEncontrado =
-                                            registroDoUsuario &&
-                                            registro.tipoRegistro === "PERDIDO" &&
-                                            registro.status === "ATIVO";
-
-                                        return (
-                                            <div key={registro.idRegistro}>
-
-                                                <span
-                                                    className={`etiqueta-tipo ${
-                                                        registro.tipoRegistro === "PERDIDO"
-                                                            ? "perdido"
-                                                            : "encontrado"
-                                                    }`}
-                                                >
-                                                    {registro.tipoRegistro}
-                                                </span>
-
-                                                {registro.status === "RESOLVIDO" && (
-                                                    <span className="status-resolvido">
-                                                        RESOLVIDO
-                                                    </span>
-                                                )}
-
-                                                <p>
-                                                    <strong>Local: </strong>
-                                                    {registro.localOcorrencia?.nome}
-                                                </p>
-
-                                                {podeMarcarComoEncontrado && (
-                                                    <button
-                                                        type="button"
-                                                        className="btn-encontrado-objeto"
-                                                        onClick={() =>
-                                                            marcarComoEncontrado(registro)
-                                                        }
-                                                    >
-                                                        Marcar como encontrado
-                                                    </button>
-                                                )}
-
-                                            </div>
-                                        );
-                                    })}
 
                                     <h2>{objeto.nome}</h2>
 
@@ -546,6 +599,196 @@ function Objetos() {
                                         <strong>Descrição: </strong>
                                         {objeto.descricao}
                                     </p>
+
+                                    {registrosOriginais.map((registroOriginal) => {
+
+                                        const relatosEncontrados = registros.filter(
+                                            (registro) =>
+                                                String(registro.registroRelacionado?.idRegistro) ===
+                                                String(registroOriginal.idRegistro)
+                                        );
+
+                                        const podeInformarEncontrado =
+                                            !pertenceAoUsuario &&
+                                            registroOriginal.status === "ATIVO";
+
+                                        return (
+                                            <div key={registroOriginal.idRegistro}>
+
+                                                <span className="etiqueta-tipo perdido">
+                                                    PERDIDO
+                                                </span>
+
+                                                {registroOriginal.status === "RESOLVIDO" && (
+                                                    <span className="status-resolvido">
+                                                        RESOLVIDO
+                                                    </span>
+                                                )}
+
+                                                <p>
+                                                    <strong>Local onde foi perdido: </strong>
+                                                    {registroOriginal.localOcorrencia?.nome}
+                                                </p>
+
+                                                <p>
+                                                    <strong>Data: </strong>
+                                                    {registroOriginal.dataOcorrencia
+                                                        ? new Date(registroOriginal.dataOcorrencia).toLocaleString("pt-BR")
+                                                        : "Não informada"}
+                                                </p>
+
+                                                {podeInformarEncontrado && (
+                                                    <button
+                                                        type="button"
+                                                        className="btn-encontrado-objeto"
+                                                        onClick={() =>
+                                                            iniciarRegistroEncontrado(registroOriginal)
+                                                        }
+                                                    >
+                                                        Encontrei este objeto
+                                                    </button>
+                                                )}
+
+                                                {registroEncontradoEditando?.idRegistro === registroOriginal.idRegistro && (
+                                                    <form
+                                                        className="form-editar-objeto form-encontrado"
+                                                        onSubmit={enviarRegistroEncontrado}
+                                                    >
+                                                        <h3>Informar objeto encontrado</h3>
+
+                                                        <label>Onde você encontrou?</label>
+                                                        <select
+                                                            name="idLocal"
+                                                            value={dadosEncontrado.idLocal}
+                                                            onChange={alterarCampoEncontrado}
+                                                            required
+                                                        >
+                                                            <option value="">
+                                                                Selecione o local
+                                                            </option>
+
+                                                            {locais.map((local) => (
+                                                                <option
+                                                                    key={local.idLocal}
+                                                                    value={local.idLocal}
+                                                                >
+                                                                    {local.nome}
+                                                                </option>
+                                                            ))}
+                                                        </select>
+
+                                                        <label>Quando encontrou?</label>
+                                                        <input
+                                                            type="datetime-local"
+                                                            name="dataOcorrencia"
+                                                            value={dadosEncontrado.dataOcorrencia}
+                                                            onChange={alterarCampoEncontrado}
+                                                            required
+                                                        />
+
+                                                        <label>Descrição ou observação:</label>
+                                                        <textarea
+                                                            name="observacao"
+                                                            value={dadosEncontrado.observacao}
+                                                            onChange={alterarCampoEncontrado}
+                                                            placeholder="Conte algum detalhe sobre o objeto encontrado..."
+                                                        />
+
+                                                        <button type="submit">
+                                                            Enviar relato
+                                                        </button>
+
+                                                        <button
+                                                            type="button"
+                                                            onClick={() =>
+                                                                setRegistroEncontradoEditando(null)
+                                                            }
+                                                        >
+                                                            Cancelar
+                                                        </button>
+                                                    </form>
+                                                )}
+
+                                                {/* Relatos de pessoas que encontraram o objeto */}
+                                                {relatosEncontrados.map((relato) => {
+
+                                                    const proprietario =
+                                                        String(registroOriginal.usuario?.idUsuario) ===
+                                                        String(idUsuarioLogado);
+
+                                                    const aguardando =
+                                                        relato.status === "AGUARDANDO";
+
+                                                    return (
+                                                        <div
+                                                            className="relato-encontrado"
+                                                            key={relato.idRegistro}
+                                                        >
+                                                            <h3>Relato de objeto encontrado</h3>
+
+                                                            <p>
+                                                                <strong>Quem encontrou: </strong>
+                                                                {relato.usuario?.nome || "Usuário"}
+                                                            </p>
+
+                                                            <p>
+                                                                <strong>Local: </strong>
+                                                                {relato.localOcorrencia?.nome}
+                                                            </p>
+
+                                                            <p>
+                                                                <strong>Data: </strong>
+                                                                {relato.dataOcorrencia
+                                                                    ? new Date(relato.dataOcorrencia).toLocaleString("pt-BR")
+                                                                    : "Não informada"}
+                                                            </p>
+
+                                                            <p>
+                                                                <strong>Observação: </strong>
+                                                                {relato.observacao || "Nenhuma observação."}
+                                                            </p>
+
+                                                            <p>
+                                                                <strong>Status: </strong>
+                                                                {relato.status}
+                                                            </p>
+
+                                                            {proprietario && aguardando && (
+                                                                <div className="acoes-objeto">
+
+                                                                    <button
+                                                                        type="button"
+                                                                        className="btn-editar-objeto"
+                                                                        onClick={() =>
+                                                                            confirmarEncontrado(
+                                                                                registroOriginal,
+                                                                                relato
+                                                                            )
+                                                                        }
+                                                                    >
+                                                                        Sim, é meu
+                                                                    </button>
+
+                                                                    <button
+                                                                        type="button"
+                                                                        className="btn-excluir-objeto"
+                                                                        onClick={() =>
+                                                                            recusarEncontrado(relato)
+                                                                        }
+                                                                    >
+                                                                        Não é meu
+                                                                    </button>
+
+                                                                </div>
+                                                            )}
+
+                                                        </div>
+                                                    );
+                                                })}
+
+                                            </div>
+                                        );
+                                    })}
 
                                     {pertenceAoUsuario && (
                                         <div className="acoes-objeto">

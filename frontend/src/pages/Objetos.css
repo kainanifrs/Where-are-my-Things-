@@ -327,3 +327,120 @@
     font-size: 12px;
     font-weight: 700;
 }
+
+
+.relato-encontrado {
+    margin-top: 18px;
+    padding: 15px;
+    border: 1px solid #d8d8d8;
+    border-radius: 8px;
+    background-color: #f7f9fc;
+}
+
+.relato-encontrado h3 {
+    margin-top: 0;
+}
+
+.form-editar-objeto {
+    margin-top: 18px;
+}
+
+.form-editar-objeto label {
+    display: block;
+    margin-top: 10px;
+}
+
+.form-editar-objeto input,
+.form-editar-objeto select,
+.form-editar-objeto textarea {
+    width: 100%;
+    box-sizing: border-box;
+    margin-top: 5px;
+    margin-bottom: 10px;
+}
+
+.btn-encontrado-objeto {
+    margin-top: 10px;
+    padding: 10px 16px;
+    cursor: pointer;
+    border: none;
+    border-radius: 6px;
+}
+
+
+
+/* FORMULÁRIO DE OBJETO ENCONTRADO */
+
+.conteudo-objetos form.form-encontrado {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    grid-template-columns: none;
+    gap: 10px;
+    width: 100%;
+    max-width: 850px;
+    margin: 25px auto;
+    padding: 30px;
+    box-sizing: border-box;
+}
+
+.conteudo-objetos form.form-encontrado h3 {
+    margin-bottom: 12px;
+}
+
+.conteudo-objetos form.form-encontrado label {
+    display: block;
+    width: 100%;
+    margin: 8px 0 2px;
+    text-align: left;
+}
+
+.conteudo-objetos form.form-encontrado input,
+.conteudo-objetos form.form-encontrado select,
+.conteudo-objetos form.form-encontrado textarea {
+    display: block;
+    width: 100%;
+    margin: 0 0 10px;
+    box-sizing: border-box;
+}
+
+.conteudo-objetos form.form-encontrado button {
+    width: 100%;
+    grid-column: auto;
+}
+
+
+/* FORMULÁRIO DE EDIÇÃO DO OBJETO */
+
+.conteudo-objetos form.form-editar-objeto:not(.form-encontrado) {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    grid-template-columns: none;
+    gap: 10px;
+    width: 100%;
+    max-width: 850px;
+    margin: 25px auto;
+    padding: 30px;
+    box-sizing: border-box;
+}
+
+.conteudo-objetos form.form-editar-objeto:not(.form-encontrado) label {
+    display: block;
+    width: 100%;
+    margin: 8px 0 2px;
+    text-align: left;
+}
+
+.conteudo-objetos form.form-editar-objeto:not(.form-encontrado) input,
+.conteudo-objetos form.form-editar-objeto:not(.form-encontrado) select,
+.conteudo-objetos form.form-editar-objeto:not(.form-encontrado) textarea {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.conteudo-objetos form.form-editar-objeto:not(.form-encontrado) button {
+    width: 100%;
+    grid-column: auto;
+}
