@@ -5,22 +5,6 @@
 
 ## 📌 Sobre o Projeto
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 O **Where are my Things** é uma aplicação web desenvolvida com o objetivo de facilitar o gerenciamento de objetos perdidos e encontrados em ambientes como universidades, escolas e instituições.
 
 A plataforma permite que usuários registrem objetos que perderam ou encontraram, consultem os registros disponíveis e solicitem a recuperação de itens que possam lhes pertencer.
