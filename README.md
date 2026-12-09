@@ -75,7 +75,7 @@ Este projeto foi desenvolvido como trabalho acadêmico da disciplina **Desenvolv
 - **Spring Security:** gerenciamento da segurança e autorização.
 - **JWT:** autenticação por tokens.
 - **BCrypt:** criptografia de senhas.
-- **Maven:** gerenciamento de dependências e execução do projeto.
+- **Maven Wrapper:** gerenciamento de dependências e execução do projeto sem necessidade de instalar o Maven separadamente.
 
 ### 🗄️ Banco de Dados
 
@@ -94,10 +94,13 @@ Este projeto foi desenvolvido como trabalho acadêmico da disciplina **Desenvolv
 
 Antes de executar a aplicação, é necessário possuir:
 
-- Java compatível com a versão utilizada no projeto.
-- Maven instalado.
+- Java 25 ou superior instalado.
 - Node.js e npm instalados.
 - PostgreSQL instalado e em execução.
+
+**Não é necessário instalar o Maven separadamente.** O projeto já possui o Maven Wrapper, responsável por baixar e utilizar automaticamente a versão do Maven configurada no projeto.
+
+Na primeira execução, é necessário ter acesso à internet para que o Wrapper baixe a distribuição do Maven.
 
 ### 1. 📥 Clonar o repositório
 
@@ -265,11 +268,21 @@ Nesse caso, os usuários precisarão fazer login novamente após cada reiniciali
 
 ### 3. ▶️ Executar o backend
 
-Abra um novo terminal, acesse a pasta raiz do projeto e execute:
+Abra um novo terminal, acesse a pasta raiz do projeto e execute o comando correspondente ao seu sistema operacional.
+
+**Windows (PowerShell):**
+
+```powershell
+.\mvnw.cmd spring-boot:run
+```
+
+**Linux/macOS:**
 
 ```bash
-mvn spring-boot:run
+./mvnw spring-boot:run
 ```
+
+Na primeira execução, o Maven Wrapper fará o download da versão do Maven configurada no projeto. É necessário ter conexão com a internet.
 
 O backend ficará disponível em:
 
