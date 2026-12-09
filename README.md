@@ -97,6 +97,7 @@ Antes de executar a aplicação, é necessário possuir:
 - Java 25 ou superior instalado.
 - Node.js e npm instalados.
 - PostgreSQL instalado e em execução.
+- Git instalado.
 
 **Não é necessário instalar o Maven separadamente.** O projeto já possui o Maven Wrapper, responsável por baixar e utilizar automaticamente a versão do Maven configurada no projeto.
 
@@ -104,24 +105,32 @@ Na primeira execução, é necessário ter acesso à internet para que o Wrapper
 
 ### 1. 📥 Clonar o repositório
 
+Abra o terminal na pasta em que deseja armazenar o projeto e execute:
+
 ```bash
 git clone https://github.com/kainanifrs/Where-are-my-Things-.git
 cd Where-are-my-Things-
 ```
 
+**Atenção:** o comando `git clone` cria uma nova pasta chamada `Where-are-my-Things-` dentro do diretório em que o terminal estiver aberto. Evite clonar o projeto dentro de outra cópia já existente.
+
 ### 2. ⚙️ Configurar o backend
 
-Copie o arquivo de exemplo localizado em:
+Na pasta raiz do projeto, crie o arquivo de configuração local a partir do exemplo disponibilizado.
 
-```text
-src/main/resources/application.properties.example
+**Windows (PowerShell):**
+
+```powershell
+Copy-Item "src/main/resources/application.properties.example" "src/main/resources/application.properties"
 ```
 
-Crie uma cópia chamada:
+**Linux/macOS:**
 
-```text
-src/main/resources/application.properties
+```bash
+cp src/main/resources/application.properties.example src/main/resources/application.properties
 ```
+
+Esse procedimento cria o arquivo `application.properties`, mantendo o arquivo de exemplo intacto.
 
 Configure as variáveis de ambiente necessárias:
 
@@ -268,7 +277,9 @@ Nesse caso, os usuários precisarão fazer login novamente após cada reiniciali
 
 ### 3. ▶️ Executar o backend
 
-Abra um novo terminal, acesse a pasta raiz do projeto e execute o comando correspondente ao seu sistema operacional.
+O backend e o frontend devem ser executados em **dois terminais diferentes**. Mantenha o terminal do backend aberto enquanto estiver utilizando o sistema.
+
+Abra um terminal na pasta raiz do projeto e execute o comando correspondente ao seu sistema operacional.
 
 **Windows (PowerShell):**
 
@@ -284,37 +295,74 @@ Abra um novo terminal, acesse a pasta raiz do projeto e execute o comando corres
 
 Na primeira execução, o Maven Wrapper fará o download da versão do Maven configurada no projeto. É necessário ter conexão com a internet.
 
-O backend ficará disponível em:
+Aguarde a inicialização. Quando o backend estiver funcionando, ele ficará disponível em:
 
 ```text
 http://localhost:8080
 ```
 
+**Não feche esse terminal.** Deixe o backend em execução e abra outro terminal para iniciar o frontend.
+
 ### 4. 🌐 Executar o frontend
 
-Abra outro terminal e entre na pasta `frontend`:
+Abra um **segundo terminal**, separado do terminal do backend, e entre na pasta `frontend`:
 
 ```bash
 cd frontend
 ```
 
-Instale as dependências:
+#### Windows (PowerShell)
+
+**1. Instale as dependências:**
+
+```powershell
+npm.cmd install
+```
+
+**2. Inicie o frontend:**
+
+```powershell
+npm.cmd run dev
+```
+
+**Atenção: problema com a execução do npm no PowerShell**
+
+Em alguns computadores, o PowerShell pode apresentar uma mensagem informando que a execução de scripts está desabilitada, impedindo o uso dos comandos `npm install` e `npm run dev`.
+
+Isso acontece porque o PowerShell tenta executar o arquivo `npm.ps1`, que pode estar bloqueado pela política de execução do Windows.
+
+**Não é necessário alterar as configurações de segurança do Windows.** Utilize os comandos `npm.cmd` apresentados acima, que executam o npm sem depender do arquivo `npm.ps1`.
+
+#### Linux/macOS
+
+**1. Instale as dependências:**
 
 ```bash
 npm install
 ```
 
-Inicie o frontend:
+**2. Inicie o frontend:**
 
 ```bash
 npm run dev
 ```
 
-A aplicação ficará disponível em:
+Na primeira execução, a instalação das dependências pode levar alguns minutos.
+
+Após iniciar o frontend, o Vite apresentará o endereço de acesso. Normalmente, a aplicação ficará disponível em:
 
 ```text
 http://localhost:5173
 ```
+
+Abra esse endereço no navegador para acessar o sistema.
+
+**Importante:** mantenha os dois terminais abertos enquanto estiver utilizando a aplicação:
+
+- Um terminal executando o backend.
+- Outro terminal executando o frontend.
+
+Para encerrar cada processo, utilize `Ctrl + C` no respectivo terminal.
 
 ## 🖼️ Armazenamento de Imagens
 
