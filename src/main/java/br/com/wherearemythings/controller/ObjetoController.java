@@ -1,12 +1,13 @@
-
 package br.com.wherearemythings.controller;
 
 import br.com.wherearemythings.entity.Objeto;
 import br.com.wherearemythings.service.ObjetoService;
 
+import org.springframework.http.MediaType;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 
@@ -39,6 +40,20 @@ public class ObjetoController {
         Long idUsuario = jwt.getClaim("idUsuario");
 
         return objetoService.salvar(objeto, idUsuario);
+    }
+
+    @PostMapping(
+            value = "/{id}/foto",
+            consumes = MediaType.MULTIPART_FORM_DATA_VALUE
+    )
+    public Objeto salvarFoto(
+            @PathVariable Long id,
+            @RequestParam("arquivo") MultipartFile arquivo,
+            @AuthenticationPrincipal Jwt jwt) {
+
+        Long idUsuario = jwt.getClaim("idUsuario");
+
+        return objetoService.salvarFoto(id, idUsuario, arquivo);
     }
 
     @PutMapping("/{id}")

@@ -8,6 +8,8 @@ function Objetos() {
     const navigate = useNavigate();
 
     const idUsuarioLogado = sessionStorage.getItem("idUsuario");
+    const tipoUsuarioLogado = sessionStorage.getItem("tipoUsuario");
+    const ehAdmin = tipoUsuarioLogado === "ADMIN";
 
     const [pesquisa, setPesquisa] = useState("");
     const [objetos, setObjetos] = useState([]);
@@ -29,7 +31,10 @@ function Objetos() {
         observacao: ""
     });
 
+    const [fotoEncontrado, setFotoEncontrado] = useState(null);
+
     const [mensagem, setMensagem] = useState("");
+    const [limpandoPerdidos, setLimpandoPerdidos] = useState(false);
 
     useEffect(() => {
         if (!idUsuarioLogado) {
@@ -154,6 +159,108 @@ function Objetos() {
 
         buscarLocais();
     }, []);
+
+    // Limpa somente objetos que continuam perdidos e ativos
+    async function limparObjetosPerdidos() {
+
+        const idsObjetosEncontrados = registros
+            .filter(
+                (registro) =>
+                    registro.tipoRegistro === "ENCONTRADO" &&
+                    registro.status === "CONFIRMADO"
+            )
+            .map((registro) => String(registro.objeto?.idObjeto));
+
+        const idsObjetosExcluidos = [
+            ...new Set(
+                registros
+                    .filter(
+                        (registro) =>
+                            registro.tipoRegistro === "PERDIDO" &&
+                            registro.status === "ATIVO" &&
+                            !registro.registroRelacionado &&
+                            !idsObjetosEncontrados.includes(
+                                String(registro.objeto?.idObjeto)
+                            )
+                    )
+                    .map((registro) => String(registro.objeto?.idObjeto))
+            )
+        ];
+
+        if (idsObjetosExcluidos.length === 0) {
+            setMensagem("Nenhum objeto perdido ativo para excluir.");
+            return;
+        }
+
+        const confirmar = window.confirm(
+            "ATENÇÃO!\n\n" +
+            "Esta operação excluirá permanentemente:\n\n" +
+            "- Os objetos cujo registro original PERDIDO continua ATIVO;\n" +
+            "- Todos os registros relacionados a esses objetos;\n" +
+            "- As fotos desses objetos.\n\n" +
+            "Objetos encontrados e confirmados serão preservados.\n\n" +
+            "Deseja realmente continuar?"
+        );
+
+        if (!confirmar) return;
+
+        try {
+            setLimpandoPerdidos(true);
+            setMensagem("");
+
+            const token = sessionStorage.getItem("token");
+
+            const resposta = await fetch(
+                "http://localhost:8080/api/registros/admin/limpar-objetos-perdidos",
+                {
+                    method: "DELETE",
+                    headers: {
+                        Authorization: `Bearer ${token}`
+                    }
+                }
+            );
+
+            if (!resposta.ok) {
+                throw new Error(
+                    "Não foi possível limpar os objetos perdidos."
+                );
+            }
+
+            const quantidadeExcluida = await resposta.json();
+
+            setObjetos((anteriores) =>
+                anteriores.filter(
+                    (objeto) =>
+                        !idsObjetosExcluidos.includes(
+                            String(objeto.idObjeto)
+                        )
+                )
+            );
+
+            setRegistros((anteriores) =>
+                anteriores.filter(
+                    (registro) =>
+                        !idsObjetosExcluidos.includes(
+                            String(registro.objeto?.idObjeto)
+                        )
+                )
+            );
+
+            setMensagem(
+                quantidadeExcluida === 0
+                    ? "Não havia objetos perdidos ativos para excluir."
+                    : `${quantidadeExcluida} objeto(s) perdido(s) excluído(s) com sucesso!`
+            );
+
+        } catch (erro) {
+            console.error("Erro ao limpar objetos perdidos:", erro);
+            setMensagem(
+                "Erro ao limpar objetos perdidos. Tente novamente."
+            );
+        } finally {
+            setLimpandoPerdidos(false);
+        }
+    }
 
     // Abre o formulário de edição
     function iniciarEdicao(objeto) {
@@ -307,6 +414,7 @@ function Objetos() {
             observacao: ""
         });
 
+        setFotoEncontrado(null);
         setMensagem("");
     }
 
@@ -319,28 +427,38 @@ function Objetos() {
         }));
     }
 
-    // Envia o relato de objeto encontrado
+    // Envia o relato de objeto encontrado, incluindo a foto opcional
     async function enviarRegistroEncontrado(evento) {
         evento.preventDefault();
 
         try {
             const token = sessionStorage.getItem("token");
 
+            const formData = new FormData();
+
+            formData.append(
+                "dados",
+                JSON.stringify({
+                    localOcorrencia: {
+                        idLocal: Number(dadosEncontrado.idLocal)
+                    },
+                    dataOcorrencia: dadosEncontrado.dataOcorrencia,
+                    observacao: dadosEncontrado.observacao
+                })
+            );
+
+            if (fotoEncontrado) {
+                formData.append("foto", fotoEncontrado);
+            }
+
             const resposta = await fetch(
                 `http://localhost:8080/api/registros/${registroEncontradoEditando.idRegistro}/encontrado`,
                 {
                     method: "POST",
                     headers: {
-                        "Content-Type": "application/json",
                         Authorization: `Bearer ${token}`
                     },
-                    body: JSON.stringify({
-                        localOcorrencia: {
-                            idLocal: Number(dadosEncontrado.idLocal)
-                        },
-                        dataOcorrencia: dadosEncontrado.dataOcorrencia,
-                        observacao: dadosEncontrado.observacao
-                    })
+                    body: formData
                 }
             );
 
@@ -357,6 +475,8 @@ function Objetos() {
             ]);
 
             setRegistroEncontradoEditando(null);
+            setFotoEncontrado(null);
+
             setMensagem("Relato enviado! O proprietário será avisado para confirmar.");
 
         } catch (erro) {
@@ -453,7 +573,7 @@ function Objetos() {
         }
     }
 
-    // Considera somente os registros originais de objetos perdidos
+    // Considera somente os registros originais ATIVOS de objetos perdidos
     const objetosFiltrados = objetos.filter((objeto) => {
         const correspondePesquisa = (objeto.nome || "")
             .toLowerCase()
@@ -468,7 +588,8 @@ function Objetos() {
             (registro) =>
                 String(registro.objeto?.idObjeto) === String(objeto.idObjeto) &&
                 registro.tipoRegistro === "PERDIDO" &&
-                !registro.registroRelacionado
+                !registro.registroRelacionado &&
+                registro.status === "ATIVO"
         );
 
         const correspondeLocal =
@@ -551,6 +672,21 @@ function Objetos() {
 
                 </div>
 
+                {ehAdmin && (
+                    <div className="area-limpeza-encontrados">
+                        <button
+                            type="button"
+                            className="btn-limpar-encontrados"
+                            onClick={limparObjetosPerdidos}
+                            disabled={limpandoPerdidos}
+                        >
+                            {limpandoPerdidos
+                                ? "Limpando..."
+                                : "Limpar objetos perdidos"}
+                        </button>
+                    </div>
+                )}
+
                 <div className="lista-objetos">
 
                     {carregando ? (
@@ -569,7 +705,8 @@ function Objetos() {
                                     String(registro.objeto?.idObjeto) ===
                                     String(objeto.idObjeto) &&
                                     registro.tipoRegistro === "PERDIDO" &&
-                                    !registro.registroRelacionado
+                                    !registro.registroRelacionado &&
+                                    registro.status === "ATIVO"
                             );
 
                             return (
@@ -578,7 +715,26 @@ function Objetos() {
                                     key={objeto.idObjeto}
                                 >
 
+                                    {objeto.foto && (
+                                        <img
+                                            className="foto-objeto"
+                                            src={`http://localhost:8080${objeto.foto}`}
+                                            alt={`Foto de ${objeto.nome}`}
+                                            style={{
+                                                width: "100%",
+                                                maxHeight: "220px",
+                                                objectFit: "contain",
+                                                marginBottom: "12px"
+                                            }}
+                                        />
+                                    )}
+
                                     <h2>{objeto.nome}</h2>
+
+                                    <p className="autor-objeto">
+                                        <strong>Cadastrado por: </strong>
+                                        {objeto.usuario?.nome || "Usuário"}
+                                    </p>
 
                                     <p>
                                         <strong>Categoria: </strong>
@@ -608,22 +764,19 @@ function Objetos() {
                                                 String(registroOriginal.idRegistro)
                                         );
 
+                                        const jaRelatou = relatosEncontrados.some(
+                                            (relato) =>
+                                                String(relato.usuario?.idUsuario) ===
+                                                String(idUsuarioLogado)
+                                        );
+
                                         const podeInformarEncontrado =
                                             !pertenceAoUsuario &&
-                                            registroOriginal.status === "ATIVO";
+                                            registroOriginal.status === "ATIVO" &&
+                                            !jaRelatou;
 
                                         return (
                                             <div key={registroOriginal.idRegistro}>
-
-                                                <span className="etiqueta-tipo perdido">
-                                                    PERDIDO
-                                                </span>
-
-                                                {registroOriginal.status === "RESOLVIDO" && (
-                                                    <span className="status-resolvido">
-                                                        RESOLVIDO
-                                                    </span>
-                                                )}
 
                                                 <p>
                                                     <strong>Local onde foi perdido: </strong>
@@ -637,17 +790,19 @@ function Objetos() {
                                                         : "Não informada"}
                                                 </p>
 
-                                                {podeInformarEncontrado && (
-                                                    <button
-                                                        type="button"
-                                                        className="btn-encontrado-objeto"
-                                                        onClick={() =>
-                                                            iniciarRegistroEncontrado(registroOriginal)
-                                                        }
-                                                    >
-                                                        Encontrei este objeto
-                                                    </button>
-                                                )}
+                                                <div className="area-botao-encontrado">
+                                                    {podeInformarEncontrado && (
+                                                        <button
+                                                            type="button"
+                                                            className="btn-encontrado-objeto"
+                                                            onClick={() =>
+                                                                iniciarRegistroEncontrado(registroOriginal)
+                                                            }
+                                                        >
+                                                            Encontrei este objeto
+                                                        </button>
+                                                    )}
+                                                </div>
 
                                                 {registroEncontradoEditando?.idRegistro === registroOriginal.idRegistro && (
                                                     <form
@@ -694,22 +849,37 @@ function Objetos() {
                                                             placeholder="Conte algum detalhe sobre o objeto encontrado..."
                                                         />
 
+                                                        <label>Foto do objeto encontrado (opcional):</label>
+                                                        <input
+                                                            type="file"
+                                                            accept="image/jpeg,image/png,image/webp"
+                                                            onChange={(evento) =>
+                                                                setFotoEncontrado(
+                                                                    evento.target.files?.[0] || null
+                                                                )
+                                                            }
+                                                        />
+
+                                                        <p>
+                                                            A foto deve ter no máximo 5 MB.
+                                                        </p>
+
                                                         <button type="submit">
                                                             Enviar relato
                                                         </button>
 
                                                         <button
                                                             type="button"
-                                                            onClick={() =>
-                                                                setRegistroEncontradoEditando(null)
-                                                            }
+                                                            onClick={() => {
+                                                                setRegistroEncontradoEditando(null);
+                                                                setFotoEncontrado(null);
+                                                            }}
                                                         >
                                                             Cancelar
                                                         </button>
                                                     </form>
                                                 )}
 
-                                                {/* Relatos de pessoas que encontraram o objeto */}
                                                 {relatosEncontrados.map((relato) => {
 
                                                     const proprietario =
@@ -725,6 +895,20 @@ function Objetos() {
                                                             key={relato.idRegistro}
                                                         >
                                                             <h3>Relato de objeto encontrado</h3>
+
+                                                            {relato.fotoEncontrado && (
+                                                                <img
+                                                                    src={`http://localhost:8080${relato.fotoEncontrado}`}
+                                                                    alt="Foto enviada no relato de objeto encontrado"
+                                                                    style={{
+                                                                        width: "100%",
+                                                                        maxWidth: "300px",
+                                                                        maxHeight: "220px",
+                                                                        objectFit: "contain",
+                                                                        marginBottom: "12px"
+                                                                    }}
+                                                                />
+                                                            )}
 
                                                             <p>
                                                                 <strong>Quem encontrou: </strong>

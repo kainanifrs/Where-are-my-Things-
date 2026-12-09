@@ -1,3 +1,4 @@
+
 import "./Categorias.css";
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
@@ -248,6 +249,45 @@ function Categorias() {
         }
     }
 
+    // Limpar todas as categorias
+    async function limparTodasCategorias() {
+        if (categorias.length === 0) {
+            alert("Não existem categorias cadastradas para limpar.");
+            return;
+        }
+
+        const confirmar = window.confirm(
+            "ATENÇÃO!\n\nTem certeza que deseja excluir TODAS as categorias?\n\nTodos os objetos vinculados às categorias e seus respectivos registros também serão apagados permanentemente.\n\nEssa ação não poderá ser desfeita."
+        );
+
+        if (!confirmar) {
+            return;
+        }
+
+        try {
+            const resposta = await fetch(
+                "http://localhost:8080/api/categorias/limpar",
+                {
+                    method: "DELETE",
+                    headers: {
+                        "Authorization": `Bearer ${token}`
+                    }
+                }
+            );
+
+            if (!resposta.ok) {
+                throw new Error("Não foi possível limpar as categorias.");
+            }
+
+            setCategorias([]);
+
+            alert("Todas as categorias e seus objetos associados foram removidos com sucesso!");
+
+        } catch (erro) {
+            alert(erro.message);
+        }
+    }
+
     return (
         <main className="pagina-categorias">
 
@@ -279,6 +319,14 @@ function Categorias() {
                         Cadastrar categoria
                     </button>
                 </form>
+
+                <button
+                    type="button"
+                    className="botao-limpar-encontrados"
+                    onClick={limparTodasCategorias}
+                >
+                    Limpar todas as categorias
+                </button>
 
                 <h2 className="titulo-lista-categorias">
                     Categorias cadastradas

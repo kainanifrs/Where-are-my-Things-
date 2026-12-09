@@ -1,3 +1,4 @@
+
 package br.com.wherearemythings.controller;
 
 import br.com.wherearemythings.entity.LocalOcorrencia;
@@ -52,5 +53,10 @@ public class LocalOcorrenciaController {
     @DeleteMapping("/{id}")
     public void excluir(@PathVariable Long id) {
         localService.excluir(id);
+    }
+
+    @DeleteMapping("/limpar")
+    public void limparTodos() {
+        localService.limparTodos();
     }
 }

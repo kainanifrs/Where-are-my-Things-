@@ -54,4 +54,9 @@ public class CategoriaController {
     public void excluir(@PathVariable Long id) {
         categoriaService.excluir(id);
     }
+
+    @DeleteMapping("/limpar")
+    public void limparTodas() {
+        categoriaService.limparTodas();
+    }
 }

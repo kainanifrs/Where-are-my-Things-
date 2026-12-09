@@ -3,10 +3,14 @@ package br.com.wherearemythings.controller;
 
 import br.com.wherearemythings.entity.Registro;
 import br.com.wherearemythings.service.RegistroService;
+import tools.jackson.databind.ObjectMapper;
+import org.springframework.http.MediaType;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.io.IOException;
 import java.util.List;
 
 @RestController
@@ -15,9 +19,14 @@ import java.util.List;
 public class RegistroController {
 
     private final RegistroService registroService;
+    private final ObjectMapper objectMapper;
 
-    public RegistroController(RegistroService registroService) {
+    public RegistroController(
+            RegistroService registroService,
+            ObjectMapper objectMapper) {
+
         this.registroService = registroService;
+        this.objectMapper = objectMapper;
     }
 
     @GetMapping
@@ -36,22 +45,32 @@ public class RegistroController {
     }
 
     // Usuário informa que encontrou um objeto perdido
-    @PostMapping("/{idRegistroOriginal}/encontrado")
+    @PostMapping(
+            value = "/{idRegistroOriginal}/encontrado",
+            consumes = MediaType.MULTIPART_FORM_DATA_VALUE
+    )
     public Registro registrarEncontrado(
             @PathVariable Long idRegistroOriginal,
-            @RequestBody Registro dados,
-            @AuthenticationPrincipal Jwt jwt) {
+            @RequestPart("dados") String dadosJson,
+            @RequestPart(value = "foto", required = false) MultipartFile foto,
+            @AuthenticationPrincipal Jwt jwt) throws IOException {
 
         Long idUsuario = jwt.getClaim("idUsuario");
+
+        Registro dados = objectMapper.readValue(
+                dadosJson,
+                Registro.class
+        );
 
         return registroService.registrarEncontrado(
                 idRegistroOriginal,
                 dados,
-                idUsuario
+                idUsuario,
+                foto
         );
     }
 
-    // Proprietário confirma que o objeto é dele
+    // Proprietário confirma que o objeto encontrado é dele
     @PatchMapping("/{id}/confirmar")
     public Registro confirmarEncontrado(
             @PathVariable Long id,
@@ -71,6 +90,18 @@ public class RegistroController {
         Long idUsuario = jwt.getClaim("idUsuario");
 
         return registroService.recusarEncontrado(id, idUsuario);
+    }
+
+    // Limpeza de objetos encontrados e confirmados: somente ADMIN
+    @DeleteMapping("/admin/limpar-encontrados-confirmados")
+    public int limparObjetosEncontradosConfirmados() {
+        return registroService.limparObjetosEncontradosConfirmados();
+    }
+
+    // Limpeza de objetos que continuam perdidos: somente ADMIN
+    @DeleteMapping("/admin/limpar-objetos-perdidos")
+    public int limparObjetosPerdidos() {
+        return registroService.limparObjetosPerdidos();
     }
 
     @DeleteMapping("/{id}")

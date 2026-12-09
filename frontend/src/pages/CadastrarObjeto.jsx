@@ -18,8 +18,11 @@ function CadastrarObjeto() {
     const [marca, setMarca] = useState("");
     const [cor, setCor] = useState("");
     const [categoriaSelecionada, setCategoriaSelecionada] = useState("");
-    const [tipoRegistro, setTipoRegistro] = useState("PERDIDO");
     const [localSelecionado, setLocalSelecionado] = useState("");
+
+    const [fotoSelecionada, setFotoSelecionada] = useState(null);
+    const [previewFoto, setPreviewFoto] = useState("");
+
     const [dataOcorrencia, setDataOcorrencia] = useState(() => {
         const agora = new Date();
         const horarioLocal = new Date(
@@ -27,6 +30,7 @@ function CadastrarObjeto() {
         );
         return horarioLocal.toISOString().slice(0, 16);
     });
+
     const [salvando, setSalvando] = useState(false);
 
     useEffect(() => {
@@ -82,6 +86,45 @@ function CadastrarObjeto() {
         buscarDados();
     }, []);
 
+    useEffect(() => {
+        return () => {
+            if (previewFoto) {
+                URL.revokeObjectURL(previewFoto);
+            }
+        };
+    }, [previewFoto]);
+
+    function selecionarFoto(evento) {
+        const arquivo = evento.target.files[0];
+
+        if (!arquivo) {
+            setFotoSelecionada(null);
+            setPreviewFoto("");
+            return;
+        }
+
+        const tiposPermitidos = [
+            "image/jpeg",
+            "image/png",
+            "image/webp"
+        ];
+
+        if (!tiposPermitidos.includes(arquivo.type)) {
+            alert("Formato inválido. Selecione uma imagem JPG, PNG ou WebP.");
+            evento.target.value = "";
+            return;
+        }
+
+        if (arquivo.size > 5 * 1024 * 1024) {
+            alert("A imagem deve ter no máximo 5 MB.");
+            evento.target.value = "";
+            return;
+        }
+
+        setFotoSelecionada(arquivo);
+        setPreviewFoto(URL.createObjectURL(arquivo));
+    }
+
     async function cadastrar(evento) {
         evento.preventDefault();
 
@@ -120,7 +163,7 @@ function CadastrarObjeto() {
 
             const objetoSalvo = await respostaObjeto.json();
 
-            // Depois, cria o registro de perdido ou encontrado.
+            // Depois, cria automaticamente um registro de objeto perdido.
             const respostaRegistro = await fetch(
                 "http://localhost:8080/api/registros",
                 {
@@ -136,7 +179,7 @@ function CadastrarObjeto() {
                         usuario: {
                             idUsuario: Number(idUsuario)
                         },
-                        tipoRegistro,
+                        tipoRegistro: "PERDIDO",
                         localOcorrencia: {
                             idLocal: Number(localSelecionado)
                         },
@@ -149,6 +192,29 @@ function CadastrarObjeto() {
                 throw new Error(
                     "O objeto foi cadastrado, mas houve um erro ao criar o registro."
                 );
+            }
+
+            // Se uma imagem foi selecionada, envia ao backend.
+            if (fotoSelecionada) {
+                const formularioFoto = new FormData();
+                formularioFoto.append("arquivo", fotoSelecionada);
+
+                const respostaFoto = await fetch(
+                    `http://localhost:8080/api/objetos/${objetoSalvo.idObjeto}/foto`,
+                    {
+                        method: "POST",
+                        headers: {
+                            Authorization: `Bearer ${token}`
+                        },
+                        body: formularioFoto
+                    }
+                );
+
+                if (!respostaFoto.ok) {
+                    throw new Error(
+                        "O objeto e o registro foram cadastrados, mas não foi possível enviar a imagem."
+                    );
+                }
             }
 
             alert("Objeto cadastrado com sucesso!");
@@ -194,6 +260,36 @@ function CadastrarObjeto() {
                     </div>
 
                     <div>
+                        <label>Foto do objeto:</label>
+                        <input
+                            type="file"
+                            accept="image/jpeg,image/png,image/webp"
+                            onChange={selecionarFoto}
+                        />
+
+                        <small>
+                            Formatos permitidos: JPG, PNG ou WebP. Tamanho máximo: 5 MB.
+                        </small>
+
+                        {previewFoto && (
+                            <div className="preview-foto">
+                                <p>Pré-visualização:</p>
+                                <img
+                                    src={previewFoto}
+                                    alt="Pré-visualização do objeto"
+                                    style={{
+                                        maxWidth: "250px",
+                                        maxHeight: "250px",
+                                        objectFit: "contain",
+                                        display: "block",
+                                        marginTop: "10px"
+                                    }}
+                                />
+                            </div>
+                        )}
+                    </div>
+
+                    <div>
                         <label>Marca:</label>
                         <input
                             type="text"
@@ -223,6 +319,7 @@ function CadastrarObjeto() {
                             required
                         >
                             <option value="">Selecione uma categoria</option>
+
                             {categorias.map((categoria) => (
                                 <option
                                     key={categoria.idCategoria}
@@ -231,20 +328,6 @@ function CadastrarObjeto() {
                                     {categoria.nome}
                                 </option>
                             ))}
-                        </select>
-                    </div>
-
-                    <div>
-                        <label>Tipo de registro:</label>
-                        <select
-                            value={tipoRegistro}
-                            onChange={(evento) =>
-                                setTipoRegistro(evento.target.value)
-                            }
-                            required
-                        >
-                            <option value="PERDIDO">Perdido</option>
-                            <option value="ENCONTRADO">Encontrado</option>
                         </select>
                     </div>
 
@@ -258,6 +341,7 @@ function CadastrarObjeto() {
                             required
                         >
                             <option value="">Selecione um local</option>
+
                             {locais.map((local) => (
                                 <option
                                     key={local.idLocal}

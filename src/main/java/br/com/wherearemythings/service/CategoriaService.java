@@ -89,6 +89,21 @@ public class CategoriaService {
         categoriaRepository.delete(categoria);
     }
 
+    @Transactional
+    public void limparTodas() {
+        List<Categoria> categorias = categoriaRepository.findAll();
+
+        for (Categoria categoria : categorias) {
+            Long id = categoria.getIdCategoria();
+
+            registroRepository.deleteByObjeto_Categoria_IdCategoria(id);
+
+            objetoRepository.deleteByCategoria_IdCategoria(id);
+
+            categoriaRepository.delete(categoria);
+        }
+    }
+
     public void ativar(Long id) {
         Categoria categoria = categoriaRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Categoria não encontrada."));

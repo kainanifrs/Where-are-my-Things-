@@ -85,6 +85,9 @@ public class SecurityConfig {
                         // Cadastro de novos usuários
                         .requestMatchers(HttpMethod.POST, "/api/usuarios").permitAll()
 
+                        // Visualização pública das imagens
+                        .requestMatchers(HttpMethod.GET, "/uploads/**").permitAll()
+
                         // Consulta de categorias ativas
                         .requestMatchers(HttpMethod.GET, "/api/categorias/ativas").authenticated()
 
@@ -92,7 +95,6 @@ public class SecurityConfig {
                         .requestMatchers("/api/categorias/**").hasRole("ADMIN")
 
                         // Consulta, cadastro, edição e exclusão de objetos
-                        // A propriedade é validada no ObjetoService
                         .requestMatchers(HttpMethod.GET, "/api/objetos/**").authenticated()
                         .requestMatchers(HttpMethod.POST, "/api/objetos/**").authenticated()
                         .requestMatchers(HttpMethod.PUT, "/api/objetos/**").authenticated()

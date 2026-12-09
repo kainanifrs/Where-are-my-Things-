@@ -67,6 +67,25 @@
     background-color: #5b3685;
 }
 
+/* BOTÃO DE LIMPEZA */
+
+.botao-limpar-encontrados {
+    background-color: #764ba2;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    padding: 11px 20px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s;
+    margin-bottom: 25px;
+}
+
+.botao-limpar-encontrados:hover {
+    background-color: #5b3685;
+}
+
 /* LISTA DE LOCAIS */
 
 .titulo-lista-locais {
@@ -124,6 +143,10 @@
     }
 
     .formulario-local button {
+        width: 100%;
+    }
+
+    .botao-limpar-encontrados {
         width: 100%;
     }
 }

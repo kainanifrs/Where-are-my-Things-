@@ -11,40 +11,51 @@ function Home() {
             <Navbar />
 
             <section className="conteudo-inicial">
-                {idUsuario && nomeUsuario &&(
+
+                {idUsuario && nomeUsuario && (
                     <div className="boas-vindas">
                         <h2>Olá {nomeUsuario}! 👋</h2>
                         <p>Bem-Vindo</p>
                     </div>
                 )}
 
-                <h2>Perdeu ou encontrou algum objeto?</h2>
+                <h2>
+                    Perdeu um objeto ou encontrou algo que alguém perdeu?
+                </h2>
 
                 <p>
-                    Nossa plataforma ajuda a conectar pessoas que perderam
-                    objetos com aquelas que os encontraram.
+                    Nossa plataforma conecta pessoas que perderam objetos
+                    com aquelas que os encontraram.
                 </p>
 
                 <p>
-                    Consulte os registros disponíveis ou cadastre um objeto
-                    perdido ou encontrado para ajudar outras pessoas.
+                    Cadastre um objeto perdido ou consulte os objetos
+                    anunciados na plataforma. Se encontrar algum deles,
+                    informe o proprietário para que ele possa confirmar
+                    se o objeto foi encontrado!
                 </p>
 
                 <div className="acoes-inicial">
+
                     <Link to="/objetos" className="botao-inicial">
                         Ver objetos
                     </Link>
 
                     {idUsuario ? (
-                        <Link to="/cadastrar-objeto" className="botao-inicial">
-                            Registrar objeto
+                        <Link
+                            to="/cadastrar-objeto"
+                            className="botao-inicial"
+                        >
+                            Cadastrar objeto perdido
                         </Link>
                     ) : (
                         <Link to="/login" className="botao-inicial">
-                            Entrar para registrar
+                            Entrar para cadastrar
                         </Link>
                     )}
+
                 </div>
+
             </section>
         </main>
     );

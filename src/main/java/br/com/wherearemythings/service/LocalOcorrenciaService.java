@@ -3,6 +3,7 @@ package br.com.wherearemythings.service;
 
 import br.com.wherearemythings.entity.LocalOcorrencia;
 import br.com.wherearemythings.entity.Objeto;
+import br.com.wherearemythings.entity.Registro;
 import br.com.wherearemythings.repository.LocalOcorrenciaRepository;
 import br.com.wherearemythings.repository.RegistroRepository;
 import br.com.wherearemythings.repository.ObjetoRepository;
@@ -10,6 +11,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Service
 public class LocalOcorrenciaService {
@@ -79,11 +81,51 @@ public class LocalOcorrenciaService {
         List<Objeto> objetos = registroRepository
                 .findDistinctObjetoByLocalOcorrencia_IdLocal(id);
 
-        if (!objetos.isEmpty()) {
-            registroRepository.deleteByObjetoIn(objetos);
-            objetoRepository.deleteAll(objetos);
-        }
+        excluirObjetosERegistros(objetos);
 
         localRepository.delete(local);
+    }
+
+    @Transactional
+    public void limparTodos() {
+        List<LocalOcorrencia> locais = localRepository.findAll();
+
+        for (LocalOcorrencia local : locais) {
+            Long id = local.getIdLocal();
+
+            List<Objeto> objetos = registroRepository
+                    .findDistinctObjetoByLocalOcorrencia_IdLocal(id);
+
+            excluirObjetosERegistros(objetos);
+
+            localRepository.delete(local);
+        }
+    }
+
+    private void excluirObjetosERegistros(List<Objeto> objetos) {
+
+        if (objetos == null || objetos.isEmpty()) {
+            return;
+        }
+
+        List<Long> idsObjetos = objetos.stream()
+                .map(Objeto::getIdObjeto)
+                .collect(Collectors.toList());
+
+        List<Registro> registros = registroRepository
+                .findByObjeto_IdObjetoIn(idsObjetos);
+
+        if (!registros.isEmpty()) {
+
+            List<Long> idsRegistros = registros.stream()
+                    .map(Registro::getIdRegistro)
+                    .collect(Collectors.toList());
+
+            registroRepository.desvincularReferenciasARegistros(idsRegistros);
+
+            registroRepository.deleteByObjetoIn(objetos);
+        }
+
+        objetoRepository.deleteAll(objetos);
     }
 }

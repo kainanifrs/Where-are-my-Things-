@@ -184,12 +184,54 @@ function Locais() {
 
             if (!resposta.ok) {
                 throw new Error(
-                    "Não foi possível excluir. Verifique se existem registros associados a este local."
+                    "Não foi possível excluir o local. Verifique se existem registros associados."
                 );
             }
 
             await buscarLocais();
             alert("Local excluído com sucesso!");
+
+        } catch (erro) {
+            alert(erro.message);
+        }
+    }
+
+    // Limpar todos os locais
+    async function limparTodosLocais() {
+        if (locais.length === 0) {
+            alert("Não existem locais cadastrados para limpar.");
+            return;
+        }
+
+        const confirmar = window.confirm(
+            "ATENÇÃO!\n\n" +
+            "Deseja realmente excluir TODOS os locais cadastrados?\n\n" +
+            "Essa operação também excluirá permanentemente todos os objetos associados a esses locais e seus respectivos registros.\n\n" +
+            "Essa ação não poderá ser desfeita."
+        );
+
+        if (!confirmar) {
+            return;
+        }
+
+        try {
+            const resposta = await fetch(
+                "http://localhost:8080/api/locais/limpar",
+                {
+                    method: "DELETE",
+                    headers: {
+                        "Authorization": `Bearer ${token}`
+                    }
+                }
+            );
+
+            if (!resposta.ok) {
+                throw new Error("Não foi possível limpar os locais.");
+            }
+
+            setLocais([]);
+
+            alert("Todos os locais e seus objetos e registros associados foram excluídos com sucesso!");
 
         } catch (erro) {
             alert(erro.message);
@@ -227,6 +269,13 @@ function Locais() {
                         Cadastrar local
                     </button>
                 </form>
+
+                <button
+                    className="botao-limpar-encontrados"
+                    onClick={limparTodosLocais}
+                >
+                    Limpar todos os locais
+                </button>
 
                 <h2 className="titulo-lista-locais">
                     Locais cadastrados

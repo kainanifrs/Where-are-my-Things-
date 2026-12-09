@@ -1,3 +1,4 @@
+
 package br.com.wherearemythings.entity;
 
 import jakarta.persistence.*;
@@ -6,6 +7,7 @@ import java.time.LocalDateTime;
 @Entity
 @Table(name = "registro")
 public class Registro {
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id_registro")
@@ -27,10 +29,13 @@ public class Registro {
     private LocalOcorrencia localOcorrencia;
 
     @Column(name = "data_ocorrencia", nullable = false)
-    private  LocalDateTime dataOcorrencia;
+    private LocalDateTime dataOcorrencia;
 
     @Column(name = "observacao")
     private String observacao;
+
+    @Column(name = "foto_encontrado")
+    private String fotoEncontrado;
 
     @Column(name = "status", nullable = false, length = 20)
     private String status = "ATIVO";
@@ -96,6 +101,14 @@ public class Registro {
 
     public void setObservacao(String observacao) {
         this.observacao = observacao;
+    }
+
+    public String getFotoEncontrado() {
+        return fotoEncontrado;
+    }
+
+    public void setFotoEncontrado(String fotoEncontrado) {
+        this.fotoEncontrado = fotoEncontrado;
     }
 
     public String getStatus() {

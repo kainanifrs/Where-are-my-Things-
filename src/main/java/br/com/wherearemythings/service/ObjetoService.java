@@ -11,6 +11,7 @@ import br.com.wherearemythings.repository.UsuarioRepository;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 
@@ -21,17 +22,20 @@ public class ObjetoService {
     private final CategoriaRepository categoriaRepository;
     private final RegistroRepository registroRepository;
     private final UsuarioRepository usuarioRepository;
+    private final ArquivoService arquivoService;
 
     public ObjetoService(
             ObjetoRepository objetoRepository,
             CategoriaRepository categoriaRepository,
             RegistroRepository registroRepository,
-            UsuarioRepository usuarioRepository) {
+            UsuarioRepository usuarioRepository,
+            ArquivoService arquivoService) {
 
         this.objetoRepository = objetoRepository;
         this.categoriaRepository = categoriaRepository;
         this.registroRepository = registroRepository;
         this.usuarioRepository = usuarioRepository;
+        this.arquivoService = arquivoService;
     }
 
     public Objeto salvar(Objeto objeto, Long idUsuario) {
@@ -95,8 +99,32 @@ public class ObjetoService {
         objeto.setDescricao(dados.getDescricao());
         objeto.setMarca(dados.getMarca());
         objeto.setCor(dados.getCor());
-        objeto.setFoto(dados.getFoto());
+
+        if (dados.getFoto() != null && !dados.getFoto().isBlank()) {
+            objeto.setFoto(dados.getFoto());
+        }
+
         objeto.setCategoria(categoria);
+
+        return objetoRepository.save(objeto);
+    }
+
+    public Objeto salvarFoto(
+            Long id,
+            Long idUsuario,
+            MultipartFile arquivo) {
+
+        Objeto objeto = objetoRepository
+                .findByIdObjetoAndUsuario_IdUsuario(id, idUsuario)
+                .orElseThrow(() ->
+                        new IllegalArgumentException(
+                                "Objeto não encontrado ou você não tem permissão para alterar sua foto."
+                        )
+                );
+
+        String caminhoFoto = arquivoService.salvar(arquivo);
+
+        objeto.setFoto(caminhoFoto);
 
         return objetoRepository.save(objeto);
     }

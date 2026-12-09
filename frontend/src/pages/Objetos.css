@@ -59,12 +59,21 @@
     gap: 22px;
 }
 
+/* Página de objetos encontrados: um card por linha */
+
+.lista-objetos-encontrados {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 22px;
+}
+
 .card-objeto {
     background: white;
     border: 1px solid #e5e7eb;
     border-radius: 10px;
     padding: 22px;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    min-width: 0;
 }
 
 .card-objeto h2 {
@@ -78,6 +87,16 @@
     line-height: 1.5;
 }
 
+/* FOTOS DOS OBJETOS */
+
+.foto-objeto {
+    display: block;
+    width: 100%;
+    max-height: 220px;
+    object-fit: contain;
+    margin-bottom: 12px;
+}
+
 /* FORMULÁRIO DE CADASTRO DE OBJETOS */
 
 .conteudo-objetos form {
@@ -88,7 +107,6 @@
     border: 1px solid #e5e7eb;
     border-radius: 16px;
     box-shadow: 0 5px 20px rgba(76, 53, 117, 0.10);
-
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 22px;
@@ -240,8 +258,7 @@
     }
 }
 
-
-/* BOTÕES DE EDIÇÃO E EXCLUSÃO DOS OBJETOS */
+/* BOTÕES DE EDIÇÃO E EXCLUSÃO */
 
 .acoes-objeto {
     display: flex;
@@ -301,16 +318,17 @@
     }
 }
 
+/* BOTÃO ENCONTREI ESTE OBJETO */
+
 .btn-encontrado-objeto {
     margin-top: 10px;
-    padding: 9px 14px;
+    padding: 10px 16px;
+    cursor: pointer;
     border: none;
-    border-radius: 8px;
+    border-radius: 6px;
     background-color: #dcfce7;
     color: #166534;
     font-weight: 600;
-    cursor: pointer;
-    transition: background-color 0.2s;
 }
 
 .btn-encontrado-objeto:hover {
@@ -328,6 +346,7 @@
     font-weight: 700;
 }
 
+/* RELATOS DE OBJETOS ENCONTRADOS */
 
 .relato-encontrado {
     margin-top: 18px;
@@ -358,16 +377,6 @@
     margin-top: 5px;
     margin-bottom: 10px;
 }
-
-.btn-encontrado-objeto {
-    margin-top: 10px;
-    padding: 10px 16px;
-    cursor: pointer;
-    border: none;
-    border-radius: 6px;
-}
-
-
 
 /* FORMULÁRIO DE OBJETO ENCONTRADO */
 
@@ -409,7 +418,6 @@
     grid-column: auto;
 }
 
-
 /* FORMULÁRIO DE EDIÇÃO DO OBJETO */
 
 .conteudo-objetos form.form-editar-objeto:not(.form-encontrado) {
@@ -443,4 +451,173 @@
 .conteudo-objetos form.form-editar-objeto:not(.form-encontrado) button {
     width: 100%;
     grid-column: auto;
+}
+
+/* ÁREA DO BOTÃO DE INFORMAR OBJETO ENCONTRADO */
+
+.area-botao-encontrado {
+    height: 44px;
+    display: flex;
+    align-items: flex-start;
+    margin: 10px 0;
+}
+
+.area-botao-encontrado button {
+    margin: 0;
+}
+
+/* DADOS BÁSICOS NA PÁGINA DE OBJETOS ENCONTRADOS */
+
+.dados-basicos-objeto-encontrado {
+    height: auto;
+    max-height: none;
+    overflow: visible;
+    box-sizing: border-box;
+    padding-right: 0;
+}
+
+.dados-basicos-objeto-encontrado h2 {
+    margin-top: 0;
+}
+
+.dados-basicos-objeto-encontrado p:last-child {
+    margin-bottom: 0;
+}
+
+/* CENTRALIZA A FOTO NA PÁGINA DE OBJETOS ENCONTRADOS */
+
+.dados-basicos-objeto-encontrado .imagem-objeto {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    margin: 15px auto 10px;
+    object-fit: contain;
+}
+
+
+/* BOTÕES DE LIMPEZA ADMINISTRATIVA */
+
+.btn-limpar-encontrados {
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: white;
+    border: none;
+    border-radius: 9px;
+    padding: 13px 24px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    margin-bottom: 25px;
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.btn-limpar-encontrados:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 14px rgba(118, 75, 162, 0.25);
+}
+
+.btn-limpar-encontrados:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none;
+}
+
+
+/* MENSAGENS DE AÇÃO */
+
+.mensagem-objetos {
+    max-width: 850px;
+    margin: 0 auto 25px;
+    padding: 15px 20px;
+    box-sizing: border-box;
+
+    background: #f3effa;
+    border: 1px solid #d8c9ed;
+    border-left: 5px solid #764ba2;
+    border-radius: 9px;
+
+    color: #4c3575;
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.5;
+
+    box-shadow: 0 3px 10px rgba(76, 53, 117, 0.08);
+}
+
+
+/* CAMPO DE SELEÇÃO DE FOTO */
+
+.conteudo-objetos form input[type="file"] {
+    width: 100%;
+    padding: 12px;
+    box-sizing: border-box;
+    background-color: #f3effa;
+    border: 1px dashed #b9a4d5;
+    border-radius: 9px;
+    color: #4c3575;
+    font-family: inherit;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+/* BOTÃO ESCOLHER IMAGEM */
+
+.conteudo-objetos form input[type="file"]::file-selector-button {
+    padding: 11px 20px;
+    margin-right: 15px;
+    border: none;
+    border-radius: 8px;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: white;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.conteudo-objetos form input[type="file"]::file-selector-button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 14px rgba(118, 75, 162, 0.25);
+}
+
+.conteudo-objetos form input[type="file"]:focus {
+    outline: none;
+    border-color: #764ba2;
+    box-shadow: 0 0 0 3px rgba(118, 75, 162, 0.12);
+}
+
+
+/* PRÉ-VISUALIZAÇÃO DA FOTO NO CADASTRO */
+
+.preview-foto img {
+    max-width: 250px;
+    max-height: 250px;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    display: block;
+    margin: 10px auto;
+    transition: transform 0.3s ease;
+    transform-origin: center center;
+    cursor: zoom-in;
+}
+
+.preview-foto img:hover {
+    transform: scale(1.5);
+    position: relative;
+    z-index: 10;
+}
+
+
+/* AMPLIAR FOTO DOS OBJETOS NO MURAL */
+
+.card-objeto .foto-objeto {
+    transition: transform 0.3s ease;
+    transform-origin: center center;
+    cursor: zoom-in;
+}
+
+.card-objeto .foto-objeto:hover {
+    transform: scale(1.5);
+    position: relative;
+    z-index: 10;
 }
