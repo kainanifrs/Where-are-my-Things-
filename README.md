@@ -263,12 +263,6 @@ Não é necessário configurar um segredo JWT. Caso nenhum segredo seja informad
 
 Nesse caso, os usuários precisarão fazer login novamente após cada reinicialização do backend.
 
-### 📧 Sobre a recuperação de senha
-
-Para utilizar o envio de e-mails, configure uma conta Gmail própria e uma senha de aplicativo.
-
-Não compartilhe essas credenciais no repositório.
-
 ### 3. ▶️ Executar o backend
 
 Abra um novo terminal, acesse a pasta raiz do projeto e execute:
