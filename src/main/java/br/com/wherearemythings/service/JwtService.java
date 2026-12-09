@@ -2,12 +2,9 @@
 package br.com.wherearemythings.service;
 
 import br.com.wherearemythings.entity.Usuario;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import javax.crypto.SecretKey;
-import javax.crypto.spec.SecretKeySpec;
-import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.Date;
@@ -22,17 +19,15 @@ import com.nimbusds.jwt.SignedJWT;
 @Service
 public class JwtService {
 
-    @Value("${app.jwt.secret}")
-    private String segredo;
+    private final SecretKey chave;
+
+    public JwtService(SecretKey jwtSecretKey) {
+        this.chave = jwtSecretKey;
+    }
 
     public String gerarToken(Usuario usuario) {
 
         try {
-            SecretKey chave = new SecretKeySpec(
-                    segredo.getBytes(StandardCharsets.UTF_8),
-                    "HmacSHA256"
-            );
-
             Instant agora = Instant.now();
 
             JWTClaimsSet claims = new JWTClaimsSet.Builder()

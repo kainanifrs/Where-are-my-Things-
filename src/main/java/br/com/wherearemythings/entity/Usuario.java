@@ -1,12 +1,13 @@
+
 package br.com.wherearemythings.entity;
 
 import jakarta.persistence.*;
-import java.time.LocalDateTime;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 @Entity
 @Table(name = "usuario")
 public class Usuario {
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id_usuario")
@@ -30,9 +31,6 @@ public class Usuario {
 
     @Column(name = "ativo", nullable = false)
     private Boolean ativo = true;
-
-    @Column(name = "data_cadastro", insertable = false, updatable = false)
-    private LocalDateTime dataCadastro;
 
     public Long getIdUsuario() {
         return idUsuario;
@@ -88,13 +86,5 @@ public class Usuario {
 
     public void setAtivo(Boolean ativo) {
         this.ativo = ativo;
-    }
-
-    public LocalDateTime getDataCadastro() {
-        return dataCadastro;
-    }
-
-    public void setDataCadastro(LocalDateTime dataCadastro) {
-        this.dataCadastro = dataCadastro;
     }
 }

@@ -2,6 +2,7 @@ package br.com.wherearemythings;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
+
 import br.com.wherearemythings.config.DatabaseInitializer;
 
 @SpringBootApplication
@@ -11,5 +12,4 @@ public class WherearemythingsApplication {
 		DatabaseInitializer.initialize();
 		SpringApplication.run(WherearemythingsApplication.class, args);
 	}
-
 }

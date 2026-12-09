@@ -14,8 +14,8 @@ public class DatabaseInitializer {
 
     public static void initialize() {
         String url = "jdbc:postgresql://localhost:5432/postgres";
-        String username = "postgres";
-        String password = "postgres";
+        String username = System.getenv().getOrDefault("DB_USERNAME", "postgres");
+        String password = System.getenv("DB_PASSWORD");
 
         if (password == null || password.isBlank()) {
             throw new IllegalStateException(
@@ -24,7 +24,8 @@ public class DatabaseInitializer {
         }
 
         try (Connection connection = DriverManager.getConnection(url, username, password)) {
-            String sql = "SELECT EXISTS (" + "SELECT 1 FROM pg_database WHERE datname = ?" + ")";
+
+            String sql = "SELECT EXISTS (SELECT 1 FROM pg_database WHERE datname = ?)";
 
             boolean databaseExists;
 
@@ -43,16 +44,14 @@ public class DatabaseInitializer {
                 }
 
                 System.out.println("Banco de dados criado com sucesso!");
-            }
-
-            else {
+            } else {
                 System.out.println("Banco de dados já existe.");
             }
 
-        }
-
-        catch (SQLException e) {
-            throw new IllegalStateException("Não foi possível verificar ou criar o banco de dados.", e);
+        } catch (SQLException e) {
+            throw new IllegalStateException(
+                    "Não foi possível verificar ou criar o banco de dados.", e
+            );
         }
     }
 }

@@ -7,3 +7,11 @@ target/
 
 # Configurações locais com senhas
 src/main/resources/application.properties
+
+# Variáveis de ambiente e credenciais
+.env
+.env.*
+!.env.example
+
+# Imagens armazenadas localmente
+uploads/

@@ -1,7 +1,6 @@
 
 package br.com.wherearemythings.config;
 
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -16,24 +15,14 @@ import org.springframework.security.oauth2.server.resource.authentication.JwtAut
 import org.springframework.security.web.SecurityFilterChain;
 
 import javax.crypto.SecretKey;
-import javax.crypto.spec.SecretKeySpec;
-import java.nio.charset.StandardCharsets;
 import java.util.List;
 
 @Configuration
 @EnableWebSecurity
 public class SecurityConfig {
 
-    @Value("${app.jwt.secret}")
-    private String segredo;
-
     @Bean
-    public JwtDecoder jwtDecoder() {
-        SecretKey chave = new SecretKeySpec(
-                segredo.getBytes(StandardCharsets.UTF_8),
-                "HmacSHA256"
-        );
-
+    public JwtDecoder jwtDecoder(SecretKey chave) {
         return NimbusJwtDecoder
                 .withSecretKey(chave)
                 .macAlgorithm(MacAlgorithm.HS256)
