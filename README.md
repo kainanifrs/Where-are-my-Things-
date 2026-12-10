@@ -94,77 +94,133 @@ Este projeto foi desenvolvido como trabalho acadêmico da disciplina **Desenvolv
 
 Antes de executar a aplicação, é necessário possuir:
 
-- Java 25 ou superior instalado.
+- Git instalado.
+- Java JDK 25 ou superior.
 - Node.js e npm instalados.
 - PostgreSQL instalado e em execução.
-- Git instalado.
 
-**Não é necessário instalar o Maven separadamente.** O projeto já possui o Maven Wrapper, responsável por baixar e utilizar automaticamente a versão do Maven configurada no projeto.
+**Observação:** não é necessário instalar o Maven separadamente. O projeto possui Maven Wrapper, que realiza o gerenciamento da versão do Maven utilizada.
 
-Na primeira execução, é necessário ter acesso à internet para que o Wrapper baixe a distribuição do Maven.
+### 1. 📥 Instalar os programas necessários
 
-### 1. 📥 Clonar o repositório
+#### 🔹 Git
 
-Abra o terminal na pasta em que deseja armazenar o projeto e execute:
+O Git é utilizado para baixar o projeto do GitHub.
+
+1. Acesse o site oficial: https://git-scm.com/downloads
+2. Selecione a versão correspondente ao seu sistema operacional.
+3. No Windows, execute o instalador e siga as etapas apresentadas.
+4. Para verificar a instalação, abra um terminal e execute:
+
+```bash
+git --version
+```
+
+#### 🔹 PostgreSQL
+
+O PostgreSQL é o banco de dados utilizado pela aplicação.
+
+1. Acesse: https://www.postgresql.org/download/
+2. Selecione seu sistema operacional.
+3. No Windows, baixe o instalador disponibilizado pelo PostgreSQL.
+4. Durante a instalação:
+   - Defina uma senha para o usuário `postgres`.
+   - Mantenha a porta padrão `5432`, caso não exista outro PostgreSQL utilizando essa porta.
+   - Certifique-se de instalar os componentes necessários, incluindo o servidor PostgreSQL.
+5. Finalize a instalação e mantenha o serviço do PostgreSQL em execução.
+
+Guarde a senha definida durante a instalação, pois ela será utilizada na configuração do projeto.
+
+#### 🔹 Java JDK 25 ou superior
+
+O Java é necessário para compilar e executar o backend Spring Boot.
+
+1. Acesse o site oficial da Oracle: https://www.oracle.com/br/java/technologies/downloads/
+2. Localize a seção de downloads do Java SE Development Kit.
+3. Selecione a versão 25 ou superior.
+4. Escolha o instalador correspondente ao seu sistema operacional.
+5. Execute o instalador e siga as instruções apresentadas.
+
+**Importante:** no Windows, o arquivo `executar-backend.bat` procura automaticamente uma versão compatível do Java instalada em `C:\Program Files\Java`. Não é necessário cadastrar o Java permanentemente nas variáveis de ambiente.
+
+Se o Java estiver instalado em outro diretório, o script poderá não encontrá-lo automaticamente.
+
+#### 🔹 Node.js
+
+O Node.js é necessário para executar o frontend React com Vite. Ele também instala o npm, utilizado para gerenciar as dependências do projeto.
+
+1. Acesse: https://nodejs.org/
+2. Baixe a versão **LTS**.
+3. Execute o instalador e siga as instruções.
+4. Para verificar a instalação, abra um terminal e execute:
+
+```bash
+node --version
+npm --version
+```
+
+#### 🐧 Linux e macOS
+
+Nos sistemas Linux e macOS, acesse os sites oficiais dos programas e selecione a versão correspondente ao seu sistema operacional:
+
+- Git: https://git-scm.com/downloads
+- PostgreSQL: https://www.postgresql.org/download/
+- Java: https://www.oracle.com/java/technologies/downloads/
+- Node.js: https://nodejs.org/
+
+Após a instalação, verifique as versões disponíveis utilizando os comandos `git --version`, `java -version`, `node --version` e `npm --version`.
+
+### 2. 📥 Clonar o repositório
+
+Abra um terminal e execute:
 
 ```bash
 git clone https://github.com/kainanifrs/Where-are-my-Things-.git
 cd Where-are-my-Things-
 ```
 
-**Atenção:** o comando `git clone` cria uma nova pasta chamada `Where-are-my-Things-` dentro do diretório em que o terminal estiver aberto. Evite clonar o projeto dentro de outra cópia já existente.
+### 3. ⚙️ Configurar o backend
 
-### 2. ⚙️ Configurar o backend
+O backend utiliza um arquivo chamado `application.properties` para armazenar as configurações do banco de dados, envio de e-mails e conta administrativa inicial.
 
-Na pasta raiz do projeto, crie o arquivo de configuração local a partir do exemplo disponibilizado.
+O repositório disponibiliza um arquivo de exemplo chamado:
+
+```text
+src/main/resources/application.properties.example
+```
+
+Primeiro, renomeie esse arquivo para `application.properties`.
 
 **Windows (PowerShell):**
 
 ```powershell
-Copy-Item "src/main/resources/application.properties.example" "src/main/resources/application.properties"
+Rename-Item "src/main/resources/application.properties.example" "application.properties"
 ```
 
-**Linux/macOS:**
+**Linux e macOS:**
 
 ```bash
-cp src/main/resources/application.properties.example src/main/resources/application.properties
+mv src/main/resources/application.properties.example src/main/resources/application.properties
 ```
 
-Esse procedimento cria o arquivo `application.properties`, mantendo o arquivo de exemplo intacto.
+Depois, abra o arquivo `src/main/resources/application.properties` em um editor de texto e substitua os valores de exemplo pelas suas próprias configurações.
 
-Configure as variáveis de ambiente necessárias:
+#### 🗄️ Configurar o PostgreSQL
 
-| Variável | Finalidade |
-|---|---|
-| `DB_USERNAME` | Usuário do PostgreSQL. O padrão é `postgres`. |
-| `DB_PASSWORD` | Senha do usuário do PostgreSQL. |
-| `MAIL_USERNAME` | Endereço Gmail utilizado para enviar e-mails. |
-| `MAIL_PASSWORD` | Senha de aplicativo do Gmail. |
-| `ADMIN_EMAIL` | E-mail da conta administrativa inicial. |
-| `ADMIN_SENHA` | Senha da conta administrativa inicial. |
-| `ADMIN_NOME` | Nome da conta administrativa. Opcional; padrão: Administrador. |
+Localize estas propriedades:
 
-### 📝 Tutorial: como configurar as variáveis de ambiente permanentemente
-
-As variáveis de ambiente podem ser configuradas permanentemente no Windows. Dessa forma, não será necessário informar novamente os dados sempre que executar o projeto.
-
-**1. Abra o Windows PowerShell**
-
-Pesquise por PowerShell no menu Iniciar e abra o terminal.
-
-**2. Configure os dados do PostgreSQL**
-
-Execute os comandos abaixo, substituindo os valores pelas suas credenciais:
-
-```powershell
-setx DB_USERNAME "postgres"
-setx DB_PASSWORD "SUA_SENHA_DO_POSTGRES"
+```properties
+spring.datasource.url=jdbc:postgresql://localhost:5432/where_are_my_things
+spring.datasource.username=postgres
+spring.datasource.password=SUA_SENHA_DO_POSTGRES
 ```
 
-- `DB_USERNAME`: usuário utilizado para acessar o PostgreSQL.
-- `DB_PASSWORD`: senha desse usuário.
+- `spring.datasource.username`: usuário do PostgreSQL. Normalmente, é `postgres`.
+- `spring.datasource.password`: senha definida durante a instalação do PostgreSQL.
 
-**3. Configure o envio de e-mails pelo Gmail**
+Se você utilizou outro usuário, senha ou porta, ajuste os valores conforme sua instalação.
+
+#### 📧 Configurar o envio de e-mails pelo Gmail
 
 Para que o sistema consiga enviar e-mails, por exemplo, durante a recuperação de senha, é necessário possuir uma conta Gmail e gerar uma **senha de aplicativo**.
 
@@ -172,96 +228,70 @@ A senha de aplicativo é diferente da senha normal da sua conta Google. Ela perm
 
 **3.1. Ative a verificação em duas etapas**
 
-Antes de gerar uma senha de aplicativo, é necessário ativar a verificação em duas etapas:
-
 1. Acesse a [Conta Google](https://myaccount.google.com/).
 2. Entre na seção **Segurança** ou **Segurança e login**.
 3. Localize a opção **Verificação em duas etapas**.
-4. Clique na opção e siga as instruções apresentadas pelo Google.
-5. Conclua a configuração utilizando um dos métodos de confirmação disponíveis, como uma notificação no celular ou um código de verificação.
+4. Siga as instruções apresentadas pelo Google.
+5. Conclua a configuração.
 
-Se a verificação em duas etapas já estiver ativada na sua conta, não será necessário repetir esse procedimento.
+Se a verificação em duas etapas já estiver ativada, não será necessário repetir esse procedimento.
 
 **3.2. Gere uma senha de aplicativo**
 
-Depois de ativar a verificação em duas etapas:
-
-1. Acesse o endereço: [https://myaccount.google.com/apppasswords](https://myaccount.google.com/apppasswords).
+1. Acesse: https://myaccount.google.com/apppasswords
 2. Caso seja solicitado, faça login novamente na sua Conta Google.
-3. Na tela de senhas de aplicativo, informe um nome para identificar a utilização da senha. Por exemplo: `Where are my Things`.
+3. Informe um nome para identificar a utilização da senha, por exemplo: `Where are my Things`.
 4. Clique em **Criar**.
 5. O Google exibirá uma senha de aplicativo com 16 caracteres.
 6. Copie essa senha e guarde-a em um local seguro.
 
-**Atenção:** essa é a senha que deverá ser utilizada no projeto. Não utilize a senha normal da sua conta Gmail. Se a senha aparecer agrupada com espaços, remova os espaços ao utilizá-la no comando abaixo.
+**Atenção:** utilize essa senha no projeto, não a senha normal da sua conta Gmail. Se a senha aparecer agrupada com espaços, remova os espaços ao utilizá-la.
 
-**3.3. Configure as variáveis de ambiente do e-mail**
+**3.3. Configure as propriedades do e-mail**
 
-No PowerShell, execute os comandos abaixo, substituindo os valores:
+No arquivo `application.properties`, localize:
 
-```powershell
-setx MAIL_USERNAME "seuemail@gmail.com"
-setx MAIL_PASSWORD "SUA_SENHA_DE_APLICATIVO"
+```properties
+spring.mail.host=smtp.gmail.com
+spring.mail.port=587
+spring.mail.username=SEU_EMAIL_GMAIL
+spring.mail.password=SUA_SENHA_DE_APLICATIVO_GMAIL
+spring.mail.properties.mail.smtp.auth=true
+spring.mail.properties.mail.smtp.starttls.enable=true
 ```
 
-- `MAIL_USERNAME`: endereço completo da conta Gmail utilizada para enviar os e-mails.
-- `MAIL_PASSWORD`: senha de aplicativo de 16 caracteres gerada anteriormente.
+Substitua:
+
+- `spring.mail.username`: endereço completo da conta Gmail utilizada para enviar os e-mails.
+- `spring.mail.password`: senha de aplicativo gerada anteriormente.
 
 **3.4. Caso a opção Senhas de app não apareça**
 
-Se a opção não estiver disponível, confira se a verificação em duas etapas está ativada.
-
-Mesmo com essa configuração ativa, o Google pode não disponibilizar senhas de aplicativo em algumas situações, como:
-
-- Contas de trabalho ou escola.
-- Contas com a Proteção Avançada ativada.
-- Contas configuradas somente com chaves de segurança para a verificação em duas etapas.
+O Google pode não disponibilizar senhas de aplicativo em algumas situações, como contas de trabalho ou escola, contas com a Proteção Avançada ativada ou contas configuradas somente com chaves de segurança para a verificação em duas etapas.
 
 Nesses casos, pode ser necessário utilizar outra conta Google compatível com esse recurso.
 
-**4. Configure a conta ADMIN inicial**
+#### 👤 Configurar a conta ADMIN inicial
 
-Defina os dados da conta administrativa que será criada automaticamente:
+Localize as propriedades:
 
-```powershell
-setx ADMIN_NOME "Administrador"
-setx ADMIN_EMAIL "admin@email.com"
-setx ADMIN_SENHA "SUA_SENHA_ADMIN"
+```properties
+app.admin.nome=Administrador
+app.admin.email=SEU_EMAIL_ADMIN
+app.admin.senha=SUA_SENHA_ADMIN
 ```
 
-Você pode escolher outro nome, e-mail e senha para a conta administrativa.
+Defina o nome, o e-mail e a senha que serão utilizados na conta administrativa inicial.
 
-**5. Finalize a configuração**
+A aplicação cria automaticamente essa conta quando ela ainda não existe no banco de dados.
 
-Após executar todos os comandos:
+#### 🔐 Sobre o JWT
 
-- Feche o PowerShell.
-- Feche e abra novamente o IntelliJ IDEA, caso utilize a IDE para executar o projeto.
-- Abra um novo terminal para iniciar o backend.
+Não é necessário configurar um segredo JWT. Caso nenhum segredo seja informado, a aplicação gera uma chave aleatória ao iniciar.
 
-As variáveis estarão salvas permanentemente nas variáveis de ambiente do usuário do Windows e serão utilizadas automaticamente nas próximas execuções.
+Nesse caso, os usuários precisarão fazer login novamente após cada reinicialização do backend.
 
-**6. Consulte as variáveis pela interface do Windows (opcional)**
-
-Também é possível visualizar e editar as variáveis diretamente pelas configurações do Windows:
-
-1. Pesquise por **Editar as variáveis de ambiente do sistema** no menu Iniciar.
-2. Abra a opção encontrada.
-3. Clique em **Variáveis de Ambiente...**.
-4. Na seção **Variáveis de usuário**, localize as variáveis configuradas.
-5. Selecione uma variável e clique em **Editar...** para alterar seu valor.
-
-Também é possível criar novas variáveis utilizando o botão **Novo...**.
-
-**⚠️ Importante:**
-
-- O comando `setx` salva as variáveis permanentemente para o usuário atual do Windows.
-- As variáveis não ficam disponíveis retroativamente nos terminais que já estavam abertos. É necessário abrir um novo terminal.
-- As variáveis ficam armazenadas no ambiente do usuário do Windows, mas seus valores não são criptografados automaticamente.
-- Não compartilhe suas senhas ou envie essas informações para o GitHub.
-- Se alterar a senha normal da Conta Google, as senhas de aplicativo existentes podem ser revogadas. Nesse caso, gere uma nova senha de aplicativo e atualize a variável `MAIL_PASSWORD`.
-
-### 🗄️ Sobre o banco de dados
+### 4. 🗄️ Sobre o banco de dados
 
 A aplicação verifica automaticamente se o banco `where_are_my_things` existe. Caso não exista, tenta criá-lo.
 
@@ -269,100 +299,118 @@ O usuário configurado no PostgreSQL precisa ter permissão para criar bancos de
 
 O Hibernate cria e atualiza as tabelas automaticamente.
 
-### 🔐 Sobre o JWT
+### 5. ▶️ Executar o backend
 
-Não é necessário configurar um segredo JWT. Caso nenhum segredo seja informado, a aplicação gera uma chave aleatória ao iniciar.
+O backend precisa estar em execução para que o frontend consiga acessar as funcionalidades do sistema.
 
-Nesse caso, os usuários precisarão fazer login novamente após cada reinicialização do backend.
+#### 🪟 Windows
 
-### 3. ▶️ Executar o backend
+Na pasta principal do projeto, localize o arquivo:
 
-O backend e o frontend devem ser executados em **dois terminais diferentes**. Mantenha o terminal do backend aberto enquanto estiver utilizando o sistema.
-
-Abra um terminal na pasta raiz do projeto e execute o comando correspondente ao seu sistema operacional.
-
-**Windows (PowerShell):**
-
-```powershell
-.\mvnw.cmd spring-boot:run
+```text
+executar-backend.bat
 ```
 
-**Linux/macOS:**
+Dê dois cliques nesse arquivo para iniciar o backend.
 
-```bash
-./mvnw spring-boot:run
-```
+O script irá:
 
-Na primeira execução, o Maven Wrapper fará o download da versão do Maven configurada no projeto. É necessário ter conexão com a internet.
+1. Procurar automaticamente uma versão do Java JDK 25 ou superior.
+2. Configurar temporariamente o caminho do Java durante a execução.
+3. Executar o Maven Wrapper.
+4. Iniciar o backend Spring Boot.
 
-Aguarde a inicialização. Quando o backend estiver funcionando, ele ficará disponível em:
+Na primeira execução, o Maven Wrapper poderá baixar os arquivos necessários do Maven. Por isso, é necessário ter conexão com a internet.
+
+O backend ficará disponível em:
 
 ```text
 http://localhost:8080
 ```
 
-**Não feche esse terminal.** Deixe o backend em execução e abra outro terminal para iniciar o frontend.
+**Não feche a janela do backend enquanto estiver utilizando o sistema.**
 
-### 4. 🌐 Executar o frontend
+#### 🐧 Linux e macOS
 
-Abra um **segundo terminal**, separado do terminal do backend, e entre na pasta `frontend`:
-
-```bash
-cd frontend
-```
-
-#### Windows (PowerShell)
-
-**1. Instale as dependências:**
-
-```powershell
-npm.cmd install
-```
-
-**2. Inicie o frontend:**
-
-```powershell
-npm.cmd run dev
-```
-
-**Atenção: problema com a execução do npm no PowerShell**
-
-Em alguns computadores, o PowerShell pode apresentar uma mensagem informando que a execução de scripts está desabilitada, impedindo o uso dos comandos `npm install` e `npm run dev`.
-
-Isso acontece porque o PowerShell tenta executar o arquivo `npm.ps1`, que pode estar bloqueado pela política de execução do Windows.
-
-**Não é necessário alterar as configurações de segurança do Windows.** Utilize os comandos `npm.cmd` apresentados acima, que executam o npm sem depender do arquivo `npm.ps1`.
-
-#### Linux/macOS
-
-**1. Instale as dependências:**
+Na pasta principal do projeto, execute:
 
 ```bash
-npm install
+./mvnw spring-boot:run
 ```
 
-**2. Inicie o frontend:**
+Na primeira execução, o Maven Wrapper poderá baixar os arquivos necessários do Maven.
 
-```bash
-npm run dev
+Aguarde a inicialização do backend e mantenha o terminal aberto.
+
+### 6. 🌐 Executar o frontend
+
+O frontend é responsável pela interface visual do sistema.
+
+#### 🪟 Windows
+
+Na pasta principal do projeto, localize o arquivo:
+
+```text
+executar-frontend.bat
 ```
 
-Na primeira execução, a instalação das dependências pode levar alguns minutos.
+Dê dois cliques nesse arquivo para iniciar o frontend.
 
-Após iniciar o frontend, o Vite apresentará o endereço de acesso. Normalmente, a aplicação ficará disponível em:
+O script irá:
+
+1. Verificar se o Node.js está instalado.
+2. Verificar se o npm está disponível.
+3. Acessar automaticamente a pasta `frontend`.
+4. Instalar ou verificar as dependências necessárias.
+5. Iniciar o servidor de desenvolvimento do Vite.
+6. Abrir automaticamente o navegador na página inicial do sistema (Home).
+
+O frontend ficará disponível em:
 
 ```text
 http://localhost:5173
 ```
 
-Abra esse endereço no navegador para acessar o sistema.
+**Não feche a janela do frontend enquanto estiver utilizando o sistema.**
 
-**Importante:** mantenha os dois terminais abertos enquanto estiver utilizando a aplicação:
+#### 🐧 Linux e macOS
 
-- Um terminal executando o backend.
-- Outro terminal executando o frontend.
+Abra outro terminal e entre na pasta `frontend`:
 
-Para encerrar cada processo, utilize `Ctrl + C` no respectivo terminal.
+```bash
+cd frontend
+```
+
+Instale as dependências:
+
+```bash
+npm install
+```
+
+Inicie o frontend:
+
+```bash
+npm run dev
+```
+
+A aplicação ficará disponível em:
+
+```text
+http://localhost:5173
+```
+
+### ⚠️ Importante: backend e frontend
+
+O backend e o frontend precisam permanecer em execução simultaneamente.
+
+No Windows, basta iniciar os dois arquivos:
+
+- `executar-backend.bat`
+- `executar-frontend.bat`
+
+Cada um abrirá sua própria janela. Mantenha ambas abertas enquanto estiver utilizando o sistema.
+
+Para encerrar a aplicação, utilize `Ctrl + C` nas janelas ou feche os respectivos processos.
 
 ## 🖼️ Armazenamento de Imagens
 

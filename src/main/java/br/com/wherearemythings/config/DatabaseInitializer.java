@@ -1,4 +1,3 @@
-
 package br.com.wherearemythings.config;
 
 import java.sql.Connection;
@@ -12,18 +11,30 @@ public class DatabaseInitializer {
 
     private static final String DATABASE_NAME = "where_are_my_things";
 
-    public static void initialize() {
-        String url = "jdbc:postgresql://localhost:5432/postgres";
-        String username = System.getenv().getOrDefault("DB_USERNAME", "postgres");
-        String password = System.getenv("DB_PASSWORD");
+    public static void initialize(String datasourceUrl, String username, String password) {
 
-        if (password == null || password.isBlank()) {
+        if (datasourceUrl == null || datasourceUrl.isBlank()) {
             throw new IllegalStateException(
-                    "A variável de ambiente DB_PASSWORD não foi configurada."
+                    "A URL do banco de dados não foi configurada no application.properties."
             );
         }
 
-        try (Connection connection = DriverManager.getConnection(url, username, password)) {
+        if (username == null || username.isBlank()) {
+            throw new IllegalStateException(
+                    "O usuário do PostgreSQL não foi configurado no application.properties."
+            );
+        }
+
+        if (password == null || password.isBlank()) {
+            throw new IllegalStateException(
+                    "A senha do PostgreSQL não foi configurada no application.properties."
+            );
+        }
+
+        String urlPostgres = criarUrlBancoPostgres(datasourceUrl);
+
+        try (Connection connection = DriverManager.getConnection(
+                urlPostgres, username, password)) {
 
             String sql = "SELECT EXISTS (SELECT 1 FROM pg_database WHERE datname = ?)";
 
@@ -53,5 +64,30 @@ public class DatabaseInitializer {
                     "Não foi possível verificar ou criar o banco de dados.", e
             );
         }
+    }
+
+    private static String criarUrlBancoPostgres(String datasourceUrl) {
+
+        int queryIndex = datasourceUrl.indexOf('?');
+
+        String urlBase = queryIndex >= 0
+                ? datasourceUrl.substring(0, queryIndex)
+                : datasourceUrl;
+
+        String parametros = queryIndex >= 0
+                ? datasourceUrl.substring(queryIndex)
+                : "";
+
+        int ultimaBarra = urlBase.lastIndexOf('/');
+
+        if (ultimaBarra < "jdbc:postgresql://".length()) {
+            throw new IllegalArgumentException(
+                    "A URL do PostgreSQL está em formato inválido."
+            );
+        }
+
+        return urlBase.substring(0, ultimaBarra + 1)
+                + "postgres"
+                + parametros;
     }
 }

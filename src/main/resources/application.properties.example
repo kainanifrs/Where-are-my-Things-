@@ -2,8 +2,8 @@ spring.application.name=wherearemythings
 
 # Banco de dados PostgreSQL
 spring.datasource.url=jdbc:postgresql://localhost:5432/where_are_my_things
-spring.datasource.username=${DB_USERNAME:postgres}
-spring.datasource.password=${DB_PASSWORD}
+spring.datasource.username=postgres
+spring.datasource.password=SUA_SENHA_DO_POSTGRES
 
 # JPA / Hibernate
 spring.jpa.hibernate.ddl-auto=update
@@ -13,15 +13,15 @@ spring.jpa.properties.hibernate.dialect=org.hibernate.dialect.PostgreSQLDialect
 # Envio de e-mails pelo Gmail
 spring.mail.host=smtp.gmail.com
 spring.mail.port=587
-spring.mail.username=${MAIL_USERNAME}
-spring.mail.password=${MAIL_PASSWORD}
+spring.mail.username=SEU_EMAIL_GMAIL
+spring.mail.password=SUA_SENHA_DE_APLICATIVO_GMAIL
 spring.mail.properties.mail.smtp.auth=true
 spring.mail.properties.mail.smtp.starttls.enable=true
 
 # Conta ADMIN inicial
-app.admin.nome=${ADMIN_NOME:Administrador}
-app.admin.email=${ADMIN_EMAIL}
-app.admin.senha=${ADMIN_SENHA}
+app.admin.nome=Administrador
+app.admin.email=SEU_EMAIL_ADMIN
+app.admin.senha=SUA_SENHA_ADMIN
 
 # Upload de imagens
 spring.servlet.multipart.enabled=true
