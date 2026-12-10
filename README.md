@@ -197,6 +197,15 @@ Primeiro, renomeie esse arquivo para `application.properties`.
 Rename-Item "src/main/resources/application.properties.example" "application.properties"
 ```
 
+**Windows (Interface gráfica):**
+
+1. Abra a pasta do projeto no Explorador de Arquivos do Windows.
+2. Acesse as pastas `src` → `main` → `resources`.
+3. Localize o arquivo `application.properties.example`.
+4. Clique com o botão direito sobre ele e selecione **Renomear**.
+5. Altere o nome para `application.properties` e pressione Enter.
+6. Se o Windows solicitar confirmação sobre a alteração da extensão, confirme.
+
 **Linux e macOS:**
 
 ```bash
@@ -439,4 +448,4 @@ Trabalho Final da Disciplina.
 
 ---
 
-*Where are my Things? — Porque todo objeto perdido merece uma segunda chance de ser encontrado.* 🔎
+**Where are my Things? — Porque todo objeto perdido merece uma segunda chance de ser encontrado.** 🔎
