@@ -75,7 +75,7 @@ Este projeto foi desenvolvido como trabalho acadêmico da disciplina **Desenvolv
 - **Spring Security:** gerenciamento da segurança e autorização.
 - **JWT:** autenticação por tokens.
 - **BCrypt:** criptografia de senhas.
-- **Maven Wrapper:** gerenciamento de dependências e execução do projeto sem necessidade de instalar o Maven separadamente.
+- **Maven:** gerenciamento de dependências e execução do projeto.
 
 ### 🗄️ Banco de Dados
 
@@ -95,7 +95,7 @@ Este projeto foi desenvolvido como trabalho acadêmico da disciplina **Desenvolv
 Antes de executar a aplicação, é necessário possuir:
 
 - Git instalado.
-- Java JDK 25 ou superior.
+- Java JDK 25.
 - Node.js e npm instalados.
 - PostgreSQL instalado e em execução.
 
@@ -131,19 +131,19 @@ O PostgreSQL é o banco de dados utilizado pela aplicação.
 
 Guarde a senha definida durante a instalação, pois ela será utilizada na configuração do projeto.
 
-#### 🔹 Java JDK 25 ou superior
+#### 🔹 Java JDK 25
 
 O Java é necessário para compilar e executar o backend Spring Boot.
 
 1. Acesse o site oficial da Oracle: https://www.oracle.com/br/java/technologies/downloads/
-2. Localize a seção de downloads do Java SE Development Kit.
-3. Selecione a versão 25 ou superior.
-4. Escolha o instalador correspondente ao seu sistema operacional.
+2. Localize a seção **Java SE Development Kit 25**.
+3. Selecione o instalador correspondente ao seu sistema operacional.
+4. No Windows 64 bits, você pode utilizar o instalador `.msi` ou `.exe`.
 5. Execute o instalador e siga as instruções apresentadas.
 
-**Importante:** no Windows, o arquivo `executar-backend.bat` procura automaticamente uma versão compatível do Java instalada em `C:\Program Files\Java`. Não é necessário cadastrar o Java permanentemente nas variáveis de ambiente.
+**Importante:** não será necessário cadastrar o Java permanentemente nas variáveis de ambiente do Windows. O próprio projeto terá um arquivo de execução que configura o caminho do Java somente durante a inicialização do backend.
 
-Se o Java estiver instalado em outro diretório, o script poderá não encontrá-lo automaticamente.
+Se o computador não permitir a instalação tradicional por falta de permissão administrativa, pode ser necessário utilizar uma instalação compactada do JDK, caso disponível, extraindo-a em uma pasta com permissão de acesso.
 
 #### 🔹 Node.js
 
@@ -191,20 +191,28 @@ src/main/resources/application.properties.example
 
 Primeiro, renomeie esse arquivo para `application.properties`.
 
+**Windows (Interface gráfica):**
+
+Antes de renomear o arquivo, é importante habilitar a exibição das extensões dos nomes de arquivos no Explorador de Arquivos do Windows. Isso permite visualizar a extensão completa e evita que o arquivo continue com `.example` ou seja renomeado incorretamente para `application.properties.txt`.
+
+1. Abra o Explorador de Arquivos do Windows.
+2. Clique em **Exibir**.
+3. Selecione **Mostrar**.
+4. Marque a opção **Extensões de nomes de arquivos**.
+5. Acesse a pasta do projeto e entre em `src` → `main` → `resources`.
+6. Localize o arquivo `application.properties.example`.
+7. Clique com o botão direito sobre ele e selecione **Renomear**.
+8. Altere o nome completo para `application.properties`.
+9. Pressione Enter.
+10. Caso o Windows solicite confirmação sobre a alteração da extensão do arquivo, confirme.
+
+**Atenção:** confira se o nome final está exatamente como `application.properties`, sem `.example` ou `.txt` no final.
+
 **Windows (PowerShell):**
 
 ```powershell
 Rename-Item "src/main/resources/application.properties.example" "application.properties"
 ```
-
-**Windows (Interface gráfica):**
-
-1. Abra a pasta do projeto no Explorador de Arquivos do Windows.
-2. Acesse as pastas `src` → `main` → `resources`.
-3. Localize o arquivo `application.properties.example`.
-4. Clique com o botão direito sobre ele e selecione **Renomear**.
-5. Altere o nome para `application.properties` e pressione Enter.
-6. Se o Windows solicitar confirmação sobre a alteração da extensão, confirme.
 
 **Linux e macOS:**
 
@@ -300,7 +308,77 @@ Não é necessário configurar um segredo JWT. Caso nenhum segredo seja informad
 
 Nesse caso, os usuários precisarão fazer login novamente após cada reinicialização do backend.
 
-### 4. 🗄️ Sobre o banco de dados
+#### ⚠️ Importante sobre o arquivo de configuração
+
+- O arquivo `application.properties` contém senhas e informações privadas.
+- Esse arquivo está incluído no `.gitignore` e não deve ser enviado ao GitHub.
+- Não compartilhe suas senhas ou credenciais.
+- O arquivo `application.properties.example` serve apenas como modelo para configurar uma instalação local.
+
+### 4. ☕ Configurar a execução do Java no projeto (Windows)
+
+Para facilitar a execução do backend, o projeto utiliza um arquivo chamado `executar-backend.bat`.
+
+Esse arquivo configura o caminho do Java temporariamente e inicia o backend, sem precisar modificar permanentemente as variáveis de ambiente do Windows.
+
+**4.1. Localize a pasta do JDK**
+
+Se você instalou o Oracle JDK 25 utilizando o instalador padrão, normalmente encontrará a pasta em:
+
+```text
+C:\Program Files\Java\jdk-25
+```
+
+O nome pode variar de acordo com a atualização instalada, por exemplo:
+
+```text
+C:\Program Files\Java\jdk-25.0.1
+```
+
+Confira o nome real da pasta no computador.
+
+**4.2. Configure o arquivo executar-backend.bat**
+
+Na pasta principal do projeto, onde está localizado o arquivo `mvnw.cmd`, deverá existir o arquivo `executar-backend.bat`.
+
+Abra esse arquivo em um editor de texto e confira o caminho configurado na primeira linha de `JAVA_HOME`.
+
+Exemplo de conteúdo:
+
+```bat
+@echo off
+set "JAVA_HOME=C:\Program Files\Java\jdk-25"
+set "PATH=%JAVA_HOME%\bin;%PATH%"
+
+echo Verificando Java...
+"%JAVA_HOME%\bin\java.exe" -version
+
+echo.
+echo Iniciando o backend...
+call "%~dp0mvnw.cmd" spring-boot:run
+
+pause
+```
+
+Se a pasta do Java instalada no computador tiver outro nome ou estiver em outro local, altere somente o caminho de `JAVA_HOME`.
+
+**4.3. Execute o backend**
+
+Depois de ajustar o caminho, basta executar o arquivo `executar-backend.bat`, localizado na pasta principal do projeto.
+
+O arquivo irá:
+
+1. Configurar temporariamente o `JAVA_HOME`.
+2. Adicionar a pasta `bin` do Java ao `PATH` somente durante a execução.
+3. Verificar a versão do Java.
+4. Executar o Maven Wrapper.
+5. Iniciar o backend Spring Boot.
+
+**Não é necessário abrir as configurações avançadas do Windows nem alterar permanentemente as variáveis de ambiente.**
+
+As configurações feitas pelo arquivo `.bat` são temporárias e deixam de existir quando o processo é encerrado.
+
+### 5. 🗄️ Sobre o banco de dados
 
 A aplicação verifica automaticamente se o banco `where_are_my_things` existe. Caso não exista, tenta criá-lo.
 
@@ -308,26 +386,15 @@ O usuário configurado no PostgreSQL precisa ter permissão para criar bancos de
 
 O Hibernate cria e atualiza as tabelas automaticamente.
 
-### 5. ▶️ Executar o backend
+### 6. ▶️ Executar o backend
 
-O backend precisa estar em execução para que o frontend consiga acessar as funcionalidades do sistema.
+**Windows:**
 
-#### 🪟 Windows
-
-Na pasta principal do projeto, localize o arquivo:
+Execute o arquivo:
 
 ```text
 executar-backend.bat
 ```
-
-Dê dois cliques nesse arquivo para iniciar o backend.
-
-O script irá:
-
-1. Procurar automaticamente uma versão do Java JDK 25 ou superior.
-2. Configurar temporariamente o caminho do Java durante a execução.
-3. Executar o Maven Wrapper.
-4. Iniciar o backend Spring Boot.
 
 Na primeira execução, o Maven Wrapper poderá baixar os arquivos necessários do Maven. Por isso, é necessário ter conexão com a internet.
 
@@ -337,9 +404,7 @@ O backend ficará disponível em:
 http://localhost:8080
 ```
 
-**Não feche a janela do backend enquanto estiver utilizando o sistema.**
-
-#### 🐧 Linux e macOS
+**Linux e macOS:**
 
 Na pasta principal do projeto, execute:
 
@@ -347,42 +412,7 @@ Na pasta principal do projeto, execute:
 ./mvnw spring-boot:run
 ```
 
-Na primeira execução, o Maven Wrapper poderá baixar os arquivos necessários do Maven.
-
-Aguarde a inicialização do backend e mantenha o terminal aberto.
-
-### 6. 🌐 Executar o frontend
-
-O frontend é responsável pela interface visual do sistema.
-
-#### 🪟 Windows
-
-Na pasta principal do projeto, localize o arquivo:
-
-```text
-executar-frontend.bat
-```
-
-Dê dois cliques nesse arquivo para iniciar o frontend.
-
-O script irá:
-
-1. Verificar se o Node.js está instalado.
-2. Verificar se o npm está disponível.
-3. Acessar automaticamente a pasta `frontend`.
-4. Instalar ou verificar as dependências necessárias.
-5. Iniciar o servidor de desenvolvimento do Vite.
-6. Abrir automaticamente o navegador na página inicial do sistema (Home).
-
-O frontend ficará disponível em:
-
-```text
-http://localhost:5173
-```
-
-**Não feche a janela do frontend enquanto estiver utilizando o sistema.**
-
-#### 🐧 Linux e macOS
+### 7. 🌐 Executar o frontend
 
 Abra outro terminal e entre na pasta `frontend`:
 
@@ -402,24 +432,18 @@ Inicie o frontend:
 npm run dev
 ```
 
+**Windows PowerShell:** caso o PowerShell bloqueie a execução do comando `npm`, utilize:
+
+```powershell
+npm.cmd install
+npm.cmd run dev
+```
+
 A aplicação ficará disponível em:
 
 ```text
 http://localhost:5173
 ```
-
-### ⚠️ Importante: backend e frontend
-
-O backend e o frontend precisam permanecer em execução simultaneamente.
-
-No Windows, basta iniciar os dois arquivos:
-
-- `executar-backend.bat`
-- `executar-frontend.bat`
-
-Cada um abrirá sua própria janela. Mantenha ambas abertas enquanto estiver utilizando o sistema.
-
-Para encerrar a aplicação, utilize `Ctrl + C` nas janelas ou feche os respectivos processos.
 
 ## 🖼️ Armazenamento de Imagens
 
@@ -448,4 +472,4 @@ Trabalho Final da Disciplina.
 
 ---
 
-**Where are my Things? — Porque todo objeto perdido merece uma segunda chance de ser encontrado.** 🔎
+*Where are my Things? — Porque todo objeto perdido merece uma segunda chance de ser encontrado.* 🔎
