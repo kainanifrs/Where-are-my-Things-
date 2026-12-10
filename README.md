@@ -95,7 +95,7 @@ Este projeto foi desenvolvido como trabalho acadêmico da disciplina **Desenvolv
 Antes de executar a aplicação, é necessário possuir:
 
 - Git instalado.
-- Java JDK 25.
+- Java JDK 25 ou superior.
 - Node.js e npm instalados.
 - PostgreSQL instalado e em execução.
 
@@ -131,19 +131,18 @@ O PostgreSQL é o banco de dados utilizado pela aplicação.
 
 Guarde a senha definida durante a instalação, pois ela será utilizada na configuração do projeto.
 
-#### 🔹 Java JDK 25
+#### 🔹 Java JDK 25 ou superior
 
 O Java é necessário para compilar e executar o backend Spring Boot.
 
 1. Acesse o site oficial da Oracle: https://www.oracle.com/br/java/technologies/downloads/
-2. Localize a seção **Java SE Development Kit 25**.
-3. Selecione o instalador correspondente ao seu sistema operacional.
-4. No Windows 64 bits, você pode utilizar o instalador `.msi` ou `.exe`.
-5. Execute o instalador e siga as instruções apresentadas.
+2. Localize a seção correspondente ao Java SE Development Kit (JDK).
+3. Selecione a versão 25 ou superior.
+4. Escolha o instalador correspondente ao seu sistema operacional.
+5. No Windows 64 bits, você pode utilizar o instalador `.msi` ou `.exe`.
+6. Execute o instalador e siga as instruções apresentadas.
 
-**Importante:** não será necessário cadastrar o Java permanentemente nas variáveis de ambiente do Windows. O próprio projeto terá um arquivo de execução que configura o caminho do Java somente durante a inicialização do backend.
-
-Se o computador não permitir a instalação tradicional por falta de permissão administrativa, pode ser necessário utilizar uma instalação compactada do JDK, caso disponível, extraindo-a em uma pasta com permissão de acesso.
+**Importante:** no Windows, não será necessário cadastrar o Java permanentemente nas variáveis de ambiente. O arquivo `executar-backend.bat` localiza automaticamente uma instalação compatível do JDK e configura o caminho do Java somente durante a inicialização do backend.
 
 #### 🔹 Node.js
 
@@ -315,68 +314,27 @@ Nesse caso, os usuários precisarão fazer login novamente após cada reiniciali
 - Não compartilhe suas senhas ou credenciais.
 - O arquivo `application.properties.example` serve apenas como modelo para configurar uma instalação local.
 
-### 4. ☕ Configurar a execução do Java no projeto (Windows)
+### 4. ☕ Execução automática do backend (Windows)
 
-Para facilitar a execução do backend, o projeto utiliza um arquivo chamado `executar-backend.bat`.
+Para facilitar a execução do backend, o projeto possui um arquivo chamado `executar-backend.bat`.
 
-Esse arquivo configura o caminho do Java temporariamente e inicia o backend, sem precisar modificar permanentemente as variáveis de ambiente do Windows.
+Esse arquivo localiza automaticamente uma instalação compatível do Java e configura o ambiente temporariamente, sem precisar modificar permanentemente as variáveis de ambiente do Windows.
 
-**4.1. Localize a pasta do JDK**
+**Como funciona:**
 
-Se você instalou o Oracle JDK 25 utilizando o instalador padrão, normalmente encontrará a pasta em:
+1. Procura uma instalação do JDK na pasta `C:\Program Files\Java`.
+2. Identifica a versão instalada e seleciona a versão compatível mais recente, desde que seja o JDK 25 ou superior.
+3. Configura temporariamente as variáveis `JAVA_HOME` e `PATH`.
+4. Verifica a versão do Java.
+5. Executa o Maven Wrapper.
+6. Inicia o backend Spring Boot.
 
-```text
-C:\Program Files\Java\jdk-25
-```
+**Importante:**
 
-O nome pode variar de acordo com a atualização instalada, por exemplo:
-
-```text
-C:\Program Files\Java\jdk-25.0.1
-```
-
-Confira o nome real da pasta no computador.
-
-**4.2. Configure o arquivo executar-backend.bat**
-
-Na pasta principal do projeto, onde está localizado o arquivo `mvnw.cmd`, deverá existir o arquivo `executar-backend.bat`.
-
-Abra esse arquivo em um editor de texto e confira o caminho configurado na primeira linha de `JAVA_HOME`.
-
-Exemplo de conteúdo:
-
-```bat
-@echo off
-set "JAVA_HOME=C:\Program Files\Java\jdk-25"
-set "PATH=%JAVA_HOME%\bin;%PATH%"
-
-echo Verificando Java...
-"%JAVA_HOME%\bin\java.exe" -version
-
-echo.
-echo Iniciando o backend...
-call "%~dp0mvnw.cmd" spring-boot:run
-
-pause
-```
-
-Se a pasta do Java instalada no computador tiver outro nome ou estiver em outro local, altere somente o caminho de `JAVA_HOME`.
-
-**4.3. Execute o backend**
-
-Depois de ajustar o caminho, basta executar o arquivo `executar-backend.bat`, localizado na pasta principal do projeto.
-
-O arquivo irá:
-
-1. Configurar temporariamente o `JAVA_HOME`.
-2. Adicionar a pasta `bin` do Java ao `PATH` somente durante a execução.
-3. Verificar a versão do Java.
-4. Executar o Maven Wrapper.
-5. Iniciar o backend Spring Boot.
-
-**Não é necessário abrir as configurações avançadas do Windows nem alterar permanentemente as variáveis de ambiente.**
-
-As configurações feitas pelo arquivo `.bat` são temporárias e deixam de existir quando o processo é encerrado.
+- O JDK deve estar instalado em `C:\Program Files\Java`.
+- A pasta da instalação deve possuir o padrão de nome `jdk-...`.
+- Não é necessário editar o arquivo `executar-backend.bat` para informar manualmente o caminho do Java.
+- Não é necessário alterar permanentemente as variáveis de ambiente do Windows.
 
 ### 5. 🗄️ Sobre o banco de dados
 
@@ -390,7 +348,7 @@ O Hibernate cria e atualiza as tabelas automaticamente.
 
 **Windows:**
 
-Execute o arquivo:
+Na pasta principal do projeto, execute o arquivo:
 
 ```text
 executar-backend.bat
@@ -414,6 +372,31 @@ Na pasta principal do projeto, execute:
 
 ### 7. 🌐 Executar o frontend
 
+**Windows:**
+
+Na pasta principal do projeto, execute o arquivo:
+
+```text
+executar-frontend.bat
+```
+
+Esse arquivo automatiza a inicialização do frontend:
+
+1. Verifica se o Node.js está instalado.
+2. Verifica se o npm está disponível.
+3. Acessa automaticamente a pasta `frontend`.
+4. Instala ou verifica as dependências do projeto utilizando `npm install`.
+5. Inicia o servidor de desenvolvimento do Vite.
+6. Abre automaticamente o navegador na página inicial do sistema.
+
+O frontend ficará disponível em:
+
+```text
+http://localhost:5173
+```
+
+**Linux e macOS:**
+
 Abra outro terminal e entre na pasta `frontend`:
 
 ```bash
@@ -432,18 +415,14 @@ Inicie o frontend:
 npm run dev
 ```
 
-**Windows PowerShell:** caso o PowerShell bloqueie a execução do comando `npm`, utilize:
+**Windows PowerShell:** caso execute os comandos manualmente e o PowerShell bloqueie a execução do comando `npm`, utilize:
 
 ```powershell
 npm.cmd install
 npm.cmd run dev
 ```
 
-A aplicação ficará disponível em:
-
-```text
-http://localhost:5173
-```
+**Importante:** mantenha as janelas do backend e do frontend abertas enquanto estiver utilizando o sistema. O fechamento de qualquer uma delas encerra o respectivo serviço.
 
 ## 🖼️ Armazenamento de Imagens
 
@@ -454,6 +433,17 @@ uploads/objetos
 ```
 
 Essa pasta não é versionada no Git.
+
+## 🛠️ Configuração inicial de uso
+
+Após iniciar o sistema pela primeira vez, o administrador deve realizar algumas configurações antes de liberar o cadastro de objetos para os usuários.
+
+Acesse o sistema utilizando a conta `ADMIN` e siga estas etapas:
+
+1. **Cadastre as categorias:** acesse o gerenciamento de categorias e adicione as categorias que serão utilizadas para classificar os objetos.
+2. **Cadastre os locais:** acesse o gerenciamento de locais e adicione os locais disponíveis para os registros.
+
+**Importante:** essas configurações devem ser realizadas antes de os usuários começarem a cadastrar objetos, pois as categorias e os locais alimentam os campos de seleção do formulário de cadastro.
 
 ## 👥 Integrantes
 
@@ -469,6 +459,10 @@ Trabalho Final da Disciplina.
 ## 📅 Entrega
 
 07/12/2026
+
+## 📅 Entregue
+
+10/12/2026
 
 ---
 
